@@ -22,7 +22,7 @@ function LoginPage() {
         try {
             // 3. Enviamos los datos al Backend usando Axios
             // axios.post(URL, DATOS)
-            const respuesta = await axios.post('http://localhost:3000/api/auth/login', {
+            const respuesta = await axios.post('/api/auth/login', {
                 numero_empleado: numeroEmpleado, // Ahora sí, la variable existe
                 password: contrasena
             });

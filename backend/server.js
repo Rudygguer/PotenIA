@@ -17,7 +17,7 @@ const app = express();
 const PORT = process.env.PORT || 3000; // Usa el puerto del .env o el 3000 por defecto
 
 // 4. MIDDLEWARES (Filtros que procesan las peticiones antes de llegar a las rutas)
-app.use(cors()); // Permite que React (en el puerto 5173) se comunique con Node (en el 3000)
+app.use(cors({ origin: process.env.FRONTEND_URL }));
 app.use(express.json()); // Permite que Node entienda los datos en formato JSON que envía React
 
 // 5. RUTAS (Las puertas de entrada a nuestra API)

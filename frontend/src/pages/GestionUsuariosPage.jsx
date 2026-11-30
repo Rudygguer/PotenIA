@@ -57,7 +57,7 @@ function GestionUsuariosPage() {
 //FUNCIONES
     const cargarUsuarios = async () => {
         try {
-            const respuesta = await axios.get('http://localhost:3000/api/usuarios');
+            const respuesta = await axios.get('/api/usuarios');
             setUsuarios(respuesta.data);
         } catch (error) {
             console.error("Error al cargar usuarios", error);
@@ -92,7 +92,7 @@ function GestionUsuariosPage() {
         e.preventDefault(); 
         try {
             if (editando) {
-                await axios.put(`http://localhost:3000/api/usuarios/${usuarioSeleccionado.id_usuario}`, {
+                await axios.put(`/api/usuarios/${usuarioSeleccionado.id_usuario}`, {
                     nombre: formData.nombre,
                     email: formData.email,
                     rol: formData.rol,
@@ -101,7 +101,7 @@ function GestionUsuariosPage() {
                 });
                 setExito('Usuario actualizado correctamente');
             } else {
-                await axios.post('http://localhost:3000/api/usuarios', formData);
+                await axios.post('/api/usuarios', formData);
                 setExito('Usuario creado correctamente');
             }
             setModalFormulario(false); 
@@ -126,7 +126,7 @@ function GestionUsuariosPage() {
 
     const ejecutarEliminar = async () => {
         try {
-            await axios.delete(`http://localhost:3000/api/usuarios/${usuarioSeleccionado.id_usuario}`);
+            await axios.delete(`/api/usuarios/${usuarioSeleccionado.id_usuario}`);
             setExito('Usuario desactivado');
             setModalConfirmarEliminar(false);
             cargarUsuarios(); 
@@ -139,7 +139,7 @@ function GestionUsuariosPage() {
 
     const reactivarUsuario = async () => {
         try {
-            await axios.put(`http://localhost:3000/api/usuarios/reactivar/${usuarioSeleccionado.id_usuario}`);
+            await axios.put(`/api/usuarios/reactivar/${usuarioSeleccionado.id_usuario}`);
             setExito('Usuario reactivado correctamente');
             setUsuarioSeleccionado(null);
             cargarUsuarios(); 

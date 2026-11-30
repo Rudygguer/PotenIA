@@ -15,6 +15,8 @@ axios.interceptors.request.use((config) => {
     return config;
 });
 
+axios.defaults.baseURL = import.meta.env.VITE_API_URL;
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter> {/*  3. Envolvemos la App con el Router */}

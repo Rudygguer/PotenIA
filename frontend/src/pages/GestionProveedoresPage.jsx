@@ -12,7 +12,7 @@ import HeaderModulo from '../components/HeaderModulo';
 import IconoProveedores from '../../public/icons/Gestion de proveedores.svg?react';
 
 
-const URL_API = 'http://localhost:3000/api';
+const URL_API = '/api';
 
 // Íconos disponibles: son archivos de public/imagenes/proveedores/.
 // Esta lista debe ser igual a AVATARES_VALIDOS de proveedorController.js

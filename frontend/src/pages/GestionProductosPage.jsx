@@ -11,7 +11,7 @@ import HeaderModulo from '../components/HeaderModulo';
 import IconoProductos from '../../public/icons/Gestion de productos.svg?react';
 
 // Dirección base del backend, para no repetirla en cada petición
-const URL_API = 'http://localhost:3000/api';
+const URL_API = '/api';
 
 // Aspecto del formulario vacío. Está FUERA del componente porque no cambia
 // y lo usamos en dos sitios (estado inicial y abrirCrear).
