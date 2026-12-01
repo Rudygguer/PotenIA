@@ -14,7 +14,7 @@ const login = async (req, res) => {
 
         // 3. Verificamos si el usuario existe
         if (resultado.rows.length === 0) {
-            return res.status(401).json({ mensaje: 'Usuario no encontrado' });
+            return res.status(401).json({ mensaje: 'Usuario y/o contraseña incorrectos' });
         }
 
         const usuarioDB = resultado.rows[0];
@@ -29,7 +29,7 @@ const login = async (req, res) => {
         const passwordValida = await bcrypt.compare(password, usuarioDB.password);
         
         if (!passwordValida) {
-            return res.status(401).json({ mensaje: 'Contraseña incorrecta' });
+            return res.status(401).json({ mensaje: 'Usuario y/o contraseña incorrectos' });
         }
 
         // 5.1 Creamos el token con los datos que el backend necesitará después
