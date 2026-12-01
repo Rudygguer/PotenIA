@@ -9,6 +9,7 @@ import RutaProtegida from './components/RutaProtegida';
 import GestionProveedoresPage from './pages/GestionProveedoresPage';
 import GestionUbicacionesPage from './pages/GestionUbicacionesPage';
 import GenerarQRPage from './pages/GenerarQRPage';
+import EscannerPage from './pages/EscannerPage';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
   {/* Todo lo que está aquí dentro es solo para almacenista */}
   <Route element={<RutaProtegida rolPermitido="almacenista" />}>
     <Route path="/almacenista" element={<MenuAlmacenistaPage />} />
+    <Route path="/escanear" element={<EscannerPage />} />
   </Route>
 </Routes>
   );
