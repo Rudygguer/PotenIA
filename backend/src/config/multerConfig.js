@@ -1,5 +1,12 @@
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs'); // [NUEVO]
+
+// [NUEVO] Crear la carpeta automáticamente si no existe
+const uploadDir = 'uploads';
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir);
+}
 
 // Configuración de dónde y cómo se guardan los archivos
 const storage = multer.diskStorage({
