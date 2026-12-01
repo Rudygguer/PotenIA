@@ -9,6 +9,8 @@ import BotonesCrud from '../components/BotonesCrud';
 import Modal from '../components/Modal';
 import HeaderModulo from '../components/HeaderModulo';
 import IconoProductos from '../../public/icons/Gestion de productos.svg?react';
+import IconoQR from '../../public/icons/Generar QR.svg?react'; 
+import QRCode from 'react-qr-code';
 
 // Dirección base del backend, para no repetirla en cada petición
 const URL_API = '/api';
@@ -36,6 +38,7 @@ function GestionProductosPage() {
     const [formData, setFormData] = useState(formularioVacio); // lo que se escribe en el formulario
     const [modalFormulario, setModalFormulario] = useState(false);
     const [modalConfirmarEliminar, setModalConfirmarEliminar] = useState(false);
+    const [modalQR, setModalQR] = useState(false); 
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
 
@@ -227,13 +230,24 @@ function GestionProductosPage() {
                 </div>
 
                 {/* BOTONES: Nuevo, Editar, Eliminar/Reactivar */}
-                <BotonesCrud
+                    <BotonesCrud
                     onNuevo={abrirCrear}
                     onEditar={abrirEditar}
                     onEliminar={solicitarEliminar}
                     onReactivar={reactivarProducto}
                     mostrarReactivar={productoSeleccionado && !productoSeleccionado.activo}
                 />
+
+                {/* [NUEVO] Botón para abrir el QR */}
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
+                    <button className="btn-crud-accion" onClick={() => {
+                        if (!productoSeleccionado) return setError('Por favor, selecciona un producto primero.');
+                        setModalQR(true);
+                    }}>
+                        <div className="circulo-icono"><IconoQR /></div>
+                        <span className="texto-btn">Ver QR</span>
+                    </button>
+                </div>
             </div>
 
             {/* MODAL: FORMULARIO CREAR / EDITAR */}
@@ -315,6 +329,24 @@ function GestionProductosPage() {
                             </button>
                         </div>
                     </form>
+                </Modal>
+            )}
+
+            {/* [NUEVO] MODAL: MOSTRAR CÓDIGO QR */}
+            {modalQR && productoSeleccionado && (
+                <Modal tipo="exito" onClose={() => setModalQR(false)}>
+                    <h3>Código QR del Producto</h3>
+                    <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '10px', display: 'inline-block', margin: '20px 0', border: '2px solid var(--verde)' }}>
+                        {/* La librería recibe el valor (texto) y el tamaño */}
+                        <QRCode value={productoSeleccionado.qr_code || 'SIN-CODIGO'} size={200} />
+                    </div>
+                    <p style={{ fontWeight: 'bold' }}>{productoSeleccionado.nombre}</p>
+                    <p style={{ fontSize: '0.8rem', color: 'gray', marginBottom: '15px' }}>Código: {productoSeleccionado.qr_code}</p>
+                    
+                    <div className="botones-formulario" style={{ justifyContent: 'center', gap: '10px' }}>
+                        <button type="button" className="btn-guardar" onClick={() => window.print()}>Imprimir</button>
+                        <button type="button" className="btn-cancelar" onClick={() => setModalQR(false)}>Cerrar</button>
+                    </div>
                 </Modal>
             )}
 
