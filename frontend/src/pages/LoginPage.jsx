@@ -30,9 +30,9 @@ function LoginPage() {
             // 4. Si la respuesta es exitosa (el servidor nos devolvió los datos)
             console.log("Respuesta del servidor:", respuesta.data);
             
-            // Guardamos los datos del usuario en el navegador (localStorage)
-            localStorage.setItem('usuario', JSON.stringify(respuesta.data.usuario));
-            localStorage.setItem('token', respuesta.data.token);
+            // Guardamos los datos del usuario en el navegador (sessionStorage)
+            sessionStorage.setItem('usuario', JSON.stringify(respuesta.data.usuario));
+            sessionStorage.setItem('token', respuesta.data.token);
 
             // Redirigimos según el rol
             if (respuesta.data.usuario.rol === 'admin') {

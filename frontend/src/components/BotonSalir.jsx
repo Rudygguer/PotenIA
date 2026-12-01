@@ -5,8 +5,8 @@ function BotonSalir() {
     const navigate = useNavigate();
 
     const handleLogout = () => {
-        localStorage.removeItem('usuario');
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('usuario');
+        sessionStorage.removeItem('token');
         navigate('/login'); 
     };
 

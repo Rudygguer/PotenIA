@@ -1,8 +1,8 @@
 import { Navigate, Outlet } from 'react-router-dom';
 
 function RutaProtegida({ rolPermitido }) {
-    const token = localStorage.getItem('token');
-    const usuario = JSON.parse(localStorage.getItem('usuario'));
+    const token = sessionStorage.getItem('token');
+    const usuario = JSON.parse(sessionStorage.getItem('usuario'));
 
     // 1. Sin sesión: al login
     if (!token || !usuario) {

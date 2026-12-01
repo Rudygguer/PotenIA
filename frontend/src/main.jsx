@@ -8,7 +8,7 @@ import App from './App.jsx'
 
 // Se ejecuta antes de CADA petición de axios, en toda la app
 axios.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }

@@ -5,7 +5,7 @@ import IconoAdelante from '../../public/icons/Adelante.svg?react';
 
 function BarraNavegacion() {
     const navigate = useNavigate();
-    const usuarioGuardado = JSON.parse(localStorage.getItem('usuario'));
+    const usuarioGuardado = JSON.parse(sessionStorage.getItem('usuario'));
 
     return (
         <div className="navegacion" id="botones_navegacion">

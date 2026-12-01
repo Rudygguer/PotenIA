@@ -16,7 +16,7 @@ import IconoProveedores from '../../public/icons/Gestion de proveedores.svg?reac
 //import IconoUbicaciones from '../../public/icons/Gestion de ubicaciones.svg?react';
 
 function MenuAdminPage() {
-    const usuarioGuardado = JSON.parse(localStorage.getItem('usuario'));
+    const usuarioGuardado = JSON.parse(sessionStorage.getItem('usuario'));
 
     const obtenerAvatar = (usuario) => {
         // Si el usuario ya tiene un avatar guardado, lo usamos

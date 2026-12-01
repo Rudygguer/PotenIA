@@ -9,8 +9,8 @@ import IconoQR from '../../public/icons/Generar QR.svg?react';
 import IconoReportes from '../../public/icons/Reporte de daños.svg?react';
 
 function MenuAlmacenistaPage() {
-    // Leemos al usuario que el login guardó en localStorage (viene como texto y lo pasamos a objeto)
-    const usuarioGuardado = JSON.parse(localStorage.getItem('usuario'));
+    // Leemos al usuario que el login guardó en sessionStorage (viene como texto y lo pasamos a objeto)
+    const usuarioGuardado = JSON.parse(sessionStorage.getItem('usuario'));
 
     // Si el usuario tiene avatar usamos ese; si no (||), uno por defecto
     const rutaAvatar = `/imagenes/avatares/${usuarioGuardado?.avatar || 'Logo_Potenia.png'}`;
