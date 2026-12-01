@@ -8,6 +8,7 @@ import BarraNavegacion from '../components/BarraNavegacion';
 // Importamos los íconos del menú
 import IconoUsuarios from '../../public/icons/Gestion de usuarios.svg?react';
 import IconoProductos from '../../public/icons/Gestion de productos.svg?react';
+import IconoUbicaciones from '../../public/icons/Gestion de ubicaciones.svg?react';
 import IconoDashboard from '../../public/icons/Dashboard metricas.svg?react';
 import IconoQR from '../../public/icons/Generar QR.svg?react';
 import IconoReportes from '../../public/icons/Reporte de daños.svg?react';
@@ -58,6 +59,10 @@ function MenuAdminPage() {
                 <Link to="/proveedores" className="icono-grande">
                     <IconoProveedores className="icono-svg" />
                     <span>Gestión de proveedores</span>
+                </Link>
+                <Link to="/ubicaciones" className="icono-grande">
+                    <IconoUbicaciones className="icono-svg" />
+                    <span>Gestión de ubicaciones</span>
                 </Link>
                 <Link to="/dashboard" className="icono-grande">
                     <IconoDashboard className="icono-svg" />

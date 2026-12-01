@@ -6,6 +6,7 @@ import GestionProductosPage from './pages/GestionProductosPage';
 import MenuAlmacenistaPage from './pages/MenuAlmacenistaPage';
 import RutaProtegida from './components/RutaProtegida';
 import GestionProveedoresPage from './pages/GestionProveedoresPage';
+import GestionUbicacionesPage from './pages/GestionUbicacionesPage';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
     <Route path="/usuarios" element={<GestionUsuariosPage />} />
     <Route path="/productos" element={<GestionProductosPage />} />
     <Route path="/proveedores" element={<GestionProveedoresPage />} />
+    <Route path="/ubicaciones" element={<GestionUbicacionesPage />} />
   </Route>
 
   {/* Todo lo que está aquí dentro es solo para almacenista */}
