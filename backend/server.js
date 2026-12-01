@@ -7,6 +7,7 @@ require('dotenv').config();
 const pool = require('./src/config/database'); 
 const authRoutes = require('./src/routes/authRoutes');
 const usuarioRoutes = require('./src/routes/usuarioRoutes');
+const dashboardRoutes = require('./src/routes/dashboardRoutes');
 const productoRoutes = require('./src/routes/productoRoutes');
 const proveedorRoutes = require('./src/routes/proveedorRoutes');
 const ubicacionRoutes = require('./src/routes/ubicacionRoutes');
@@ -26,6 +27,7 @@ app.use('/api/auth', authRoutes);                 // público: aquí se consigue
 app.get('/api/health', (req, res) => {res.json({ status: 'OK', message: 'API de PotenIA funcionando' });});   // público (muévelo aquí, antes del filtro)
 app.use('/api', verificarToken, verificarPermisos); // desde aquí, TODO exige token y permiso
 app.use('/api/usuarios', usuarioRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/productos', productoRoutes);
 app.use('/api/proveedores', proveedorRoutes);
 app.use('/api/ubicaciones', ubicacionRoutes);
