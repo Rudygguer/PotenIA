@@ -10,6 +10,8 @@ import GestionProveedoresPage from './pages/GestionProveedoresPage';
 import GestionUbicacionesPage from './pages/GestionUbicacionesPage';
 import GenerarQRPage from './pages/GenerarQRPage';
 import EscannerPage from './pages/EscannerPage';
+import ReportarDanoPage from './pages/ReportarDanoPage';
+import MisReportesPage from './pages/MisReportesPage';
 
 function App() {
   return (
@@ -26,12 +28,15 @@ function App() {
     <Route path="/ubicaciones" element={<GestionUbicacionesPage />} />
     <Route path="/dashboard" element={<DashboardPage />} />
     <Route path="/qr" element={<GenerarQRPage />} /> 
+    <Route path="/reportes" element={<MisReportesPage />} /> 
   </Route>
 
   {/* Todo lo que está aquí dentro es solo para almacenista */}
   <Route element={<RutaProtegida rolPermitido="almacenista" />}>
     <Route path="/almacenista" element={<MenuAlmacenistaPage />} />
     <Route path="/escanear" element={<EscannerPage />} />
+    <Route path="/reportar" element={<ReportarDanoPage />} />
+    <Route path="/mis-reportes" element={<MisReportesPage />} />
   </Route>
 </Routes>
   );
