@@ -47,9 +47,7 @@ function ReportarDanoPage() {
 
         try {
             // Al enviar FormData, axios necesita el header multipart/form-data
-            await axios.post('/api/reportes', data, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
+            await axios.post('/api/reportes', data);
             setExito('Reporte de daño registrado correctamente');
             setTimeout(() => navigate('/mis-reportes'), 2000); // Redirigimos después de 2 seg
         } catch (err) {
