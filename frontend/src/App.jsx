@@ -4,6 +4,7 @@ import MenuAdminPage from './pages/MenuAdminPage';
 import GestionUsuariosPage from './pages/GestionUsuariosPage';
 import GestionProductosPage from './pages/GestionProductosPage';
 import MenuAlmacenistaPage from './pages/MenuAlmacenistaPage';
+import DashboardPage from './pages/DashboardPage';
 import RutaProtegida from './components/RutaProtegida';
 import GestionProveedoresPage from './pages/GestionProveedoresPage';
 import GestionUbicacionesPage from './pages/GestionUbicacionesPage';
@@ -21,6 +22,7 @@ function App() {
     <Route path="/productos" element={<GestionProductosPage />} />
     <Route path="/proveedores" element={<GestionProveedoresPage />} />
     <Route path="/ubicaciones" element={<GestionUbicacionesPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
   </Route>
 
   {/* Todo lo que está aquí dentro es solo para almacenista */}
