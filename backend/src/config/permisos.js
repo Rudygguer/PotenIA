@@ -7,7 +7,8 @@ const permisos = {
     productos:   { admin: TODOS, almacenista: ['GET'] },
     proveedores: { admin: TODOS, almacenista: ['GET'] },
     ubicaciones: { admin: TODOS, almacenista: ['GET'] },
-    dashboard:   { admin: ['GET'] }
+    dashboard:   { admin: ['GET'] },
+    reportes: { admin: ['GET'], almacenista: ['GET', 'POST'] } 
 };
 
 module.exports = permisos;

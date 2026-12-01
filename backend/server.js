@@ -12,6 +12,7 @@ const productoRoutes = require('./src/routes/productoRoutes');
 const proveedorRoutes = require('./src/routes/proveedorRoutes');
 const ubicacionRoutes = require('./src/routes/ubicacionRoutes');
 const { verificarToken, verificarPermisos } = require('./src/middleware/authMiddleware');
+const reporteRoutes = require('./src/routes/reporteRoutes');
 
 // 3. Inicializamos Express (crea la aplicación)
 const app = express();
@@ -20,6 +21,7 @@ const PORT = process.env.PORT || 3000; // Usa el puerto del .env o el 3000 por d
 // 4. MIDDLEWARES (Filtros que procesan las peticiones antes de llegar a las rutas)
 app.use(cors({ origin: process.env.FRONTEND_URL }));
 app.use(express.json()); // Permite que Node entienda los datos en formato JSON que envía React
+app.use('/uploads', express.static('uploads'));
 
 // 5. RUTAS (Las puertas de entrada a nuestra API)
 // Le decimos: "Cualquier petición que empiece con /api/auth, mándala a authRoutes"
@@ -31,6 +33,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/productos', productoRoutes);
 app.use('/api/proveedores', proveedorRoutes);
 app.use('/api/ubicaciones', ubicacionRoutes);
+app.use('/api/reportes', reporteRoutes);
 
 
 // 6. Encendemos el servidor
