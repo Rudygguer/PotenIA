@@ -8,6 +8,7 @@ import DashboardPage from './pages/DashboardPage';
 import RutaProtegida from './components/RutaProtegida';
 import GestionProveedoresPage from './pages/GestionProveedoresPage';
 import GestionUbicacionesPage from './pages/GestionUbicacionesPage';
+import GenerarQRPage from './pages/GenerarQRPage';
 
 function App() {
   return (
@@ -22,7 +23,8 @@ function App() {
     <Route path="/productos" element={<GestionProductosPage />} />
     <Route path="/proveedores" element={<GestionProveedoresPage />} />
     <Route path="/ubicaciones" element={<GestionUbicacionesPage />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
+    <Route path="/dashboard" element={<DashboardPage />} />
+    <Route path="/qr" element={<GenerarQRPage />} /> 
   </Route>
 
   {/* Todo lo que está aquí dentro es solo para almacenista */}
