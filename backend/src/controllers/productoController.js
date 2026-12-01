@@ -49,13 +49,13 @@ const validarProducto = async (datos) => {
 const obtenerProductos = async (req, res) => {
     try {
         const sqlProductos = `SELECT productos.id_producto, productos.nombre, productos.descripcion_producto,
-                                     productos.stock, productos.condiciones_guardado, productos.qr_code,
-                                     productos.activo, productos.id_proveedor, productos.id_ubicacion,
-                                     proveedores.nombre_empresa, ubicacion.codigo
-                              FROM productos
-                              JOIN proveedores ON productos.id_proveedor = proveedores.id_proveedor
-                              JOIN ubicacion ON productos.id_ubicacion = ubicacion.id_ubicacion
-                              ORDER BY productos.nombre ASC`;
+                                    productos.stock, productos.condiciones_guardado, productos.qr_code,
+                                    productos.activo, productos.id_proveedor, productos.id_ubicacion,
+                                    proveedores.nombre_empresa, ubicacion.codigo
+                            FROM productos
+                            JOIN proveedores ON productos.id_proveedor = proveedores.id_proveedor
+                            JOIN ubicacion ON productos.id_ubicacion = ubicacion.id_ubicacion
+                            ORDER BY productos.nombre ASC`;
         const resultado = await pool.query(sqlProductos);
         res.json(resultado.rows);
     } catch (error) {
@@ -82,8 +82,8 @@ const crearProducto = async (req, res) => {
         // Los $1, $2... se reemplazan por el arreglo de abajo (evita inyección SQL)
         const sql = `INSERT INTO productos
                         (nombre, descripcion_producto, stock, condiciones_guardado, qr_code, id_ubicacion, id_proveedor)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7)
-                     RETURNING id_producto, nombre, qr_code`;
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
+                    RETURNING id_producto, nombre, qr_code`;
 
         const nuevo = await pool.query(sql, [
             nombre.trim(),
@@ -115,9 +115,9 @@ const actualizarProducto = async (req, res) => {
         }
 
         const sql = `UPDATE productos
-                     SET nombre = $1, descripcion_producto = $2, stock = $3, condiciones_guardado = $4,
-                         id_ubicacion = $5, id_proveedor = $6, fecha_actualizacion = CURRENT_TIMESTAMP
-                     WHERE id_producto = $7`;
+                    SET nombre = $1, descripcion_producto = $2, stock = $3, condiciones_guardado = $4,
+                        id_ubicacion = $5, id_proveedor = $6, fecha_actualizacion = CURRENT_TIMESTAMP
+                    WHERE id_producto = $7`;
 
         const resultado = await pool.query(sql, [
             nombre.trim(),
@@ -177,11 +177,39 @@ const reactivarProducto = async (req, res) => {
     }
 };
 
+// ---------- 6. BUSCAR POR CÓDIGO QR ----------
+// Esta función la usará el almacenista cuando escanee un producto
+const obtenerProductoPorQR = async (req, res) => {
+    try {
+        const { codigo } = req.params; // El código viene en la URL
+
+        const sql = `SELECT p.id_producto, p.nombre, p.descripcion_producto, p.stock, 
+                            p.condiciones_guardado, p.qr_code, p.activo,
+                            pr.nombre_empresa AS proveedor, u.codigo AS ubicacion
+                    FROM productos p
+                    JOIN proveedores pr ON p.id_proveedor = pr.id_proveedor
+                    JOIN ubicacion u ON p.id_ubicacion = u.id_ubicacion
+                    WHERE p.qr_code = $1`;
+        
+        const resultado = await pool.query(sql, [codigo]);
+
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({ mensaje: 'No se encontró ningún producto con ese código QR' });
+        }
+
+        res.json(resultado.rows[0]);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensaje: 'Error al buscar el producto por QR' });
+    }
+};
+
 // Publicamos las funciones para que productoRoutes.js pueda usarlas
 module.exports = {
     obtenerProductos,
     crearProducto,
     actualizarProducto,
     eliminarProducto,
-    reactivarProducto
+    reactivarProducto,
+    obtenerProductoPorQR
 };
