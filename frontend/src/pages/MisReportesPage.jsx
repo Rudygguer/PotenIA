@@ -4,12 +4,13 @@ import '../styles/GestionUsuariosPage.css';
 import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
+import Modal from '../components/Modal';
 
 function MisReportesPage() {
     const [reportes, setReportes] = useState([]);
     const [filtroDano, setFiltroDano] = useState('todos');
+    const [imagenSeleccionada, setImagenSeleccionada] = useState(null); 
     
-    // Leemos el usuario del sessionStorage para saber quién está mirando
     const usuario = JSON.parse(sessionStorage.getItem('usuario'));
     const esAdmin = usuario?.rol === 'admin';
     const tituloPagina = esAdmin ? 'Reportes de Daños' : 'Mis Reportes';
@@ -17,7 +18,6 @@ function MisReportesPage() {
     const [error, setError] = useState('');
 
     useEffect(() => {
-        // axios.defaults.baseURL ya tiene la URL del backend, y el interceptor de JWT pone el token
         axios.get('/api/reportes')
             .then(res => setReportes(res.data))
             .catch(err => setError('No se pudieron cargar los reportes'));
@@ -27,10 +27,8 @@ function MisReportesPage() {
         <div className="contenedor-principal-admin">
             <BotonSalir />
             
-            {/* El título ahora es dinámico */}
             <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📋</span>} titulo={tituloPagina} />
             
-            {/* Selector de filtro */}
             <div style={{ textAlign: 'center', marginBottom: '15px' }}>
                 <select 
                     className="select-filtro" 
@@ -52,18 +50,16 @@ function MisReportesPage() {
                 </select>
             </div>
 
-            <div className="contenedor-lista-verde" style={{ height: 'auto', minHeight: '60vh' }}>
+            <div className="contenedor-lista-verde">
                 {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
                 
                 <div className="lista-usuarios">
-                    {/* Filtramos la lista antes de dibujarla */}
                     {reportes.filter(rep => filtroDano === 'todos' || rep.tipo_dano === filtroDano).length === 0 ? (
                         <p style={{ textAlign: 'center', marginTop: '20px' }}>No hay reportes que coincidan con el filtro.</p>
                     ) : (
                         reportes.filter(rep => filtroDano === 'todos' || rep.tipo_dano === filtroDano).map(rep => (
                             
-                            // Nuevo diseño de tarjeta (blanca con borde naranja)
-                            <div key={rep.id_reporte} style={{ backgroundColor: 'white', borderLeft: '5px solid var(--naranja)', padding: '15px', borderRadius: '10px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div key={rep.id_reporte} style={{ backgroundColor: 'white', border: '3px solid var(--verde)', padding: '15px', borderRadius: '15px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <strong style={{ color: 'var(--azul)', fontSize: '1.1rem' }}>{rep.producto}</strong>
@@ -72,19 +68,28 @@ function MisReportesPage() {
                                     </span>
                                 </div>
                                 
-                                <p style={{ fontSize: '0.9rem', margin: 0 }}>{rep.descripcion || 'Sin descripción adicional'}</p>
+                                <div style={{ backgroundColor: '#f9f9f9', padding: '8px', borderRadius: '5px', borderLeft: '3px solid var(--azul)'}}>
+                                    <p style={{ fontSize: '0.9rem', margin: 0, fontStyle: 'italic' }}>
+                                        "{rep.descripcion || 'Sin comentario adicional'}"
+                                    </p>
+                                </div>
                                 
                                 <p style={{ fontSize: '0.8rem', color: 'gray', margin: 0 }}>
-                                    <strong>Reportado por:</strong> {rep.reportado_por} | <strong>Fecha:</strong> {new Date(rep.fecha_reporte).toLocaleDateString()}
+                                    <strong>Reportado por:</strong> {rep.reportado_por} <br />
+                                    <strong>Fecha y Hora:</strong> {new Date(rep.fecha_reporte).toLocaleString()}
                                 </p>
                                 
-                                {/* Si el backend devolvió una ruta de foto, mostramos la imagen */}
                                 {rep.ruta_archivo && (
-                                    <img 
-                                        src={`${import.meta.env.VITE_API_URL}${rep.ruta_archivo}`} 
-                                        alt="Evidencia" 
-                                        style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '8px', marginTop: '5px', border: '1px solid #ddd' }} 
-                                    />
+                                    <div style={{ marginTop: '5px' }}>
+                                        <p style={{ fontSize: '0.8rem', margin: '0 0 5px 0', color: 'var(--azul)' }}>Haz clic para ampliar:</p>
+                                        <img 
+                                            src={rep.ruta_archivo} // [CAMBIO APLICADO AQUÍ] Cloudinary ya da la URL completa
+                                            alt="Evidencia" 
+                                            onClick={() => setImagenSeleccionada(rep.ruta_archivo)}
+                                            onError={(e) => { e.target.style.display = 'none'; }}
+                                            style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '8px', border: '2px solid var(--azul)', cursor: 'pointer' }} 
+                                        />
+                                    </div>
                                 )}
                             </div>
                         ))
@@ -92,6 +97,18 @@ function MisReportesPage() {
                 </div>
             </div>
             
+            {imagenSeleccionada && (
+                <Modal tipo="exito" onClose={() => setImagenSeleccionada(null)}>
+                    <h3>Evidencia Fotográfica</h3>
+                    <img 
+                        src={imagenSeleccionada} // [CAMBIO APLICADO AQUÍ] 
+                        alt="Evidencia grande" 
+                        style={{ width: '100%', maxHeight: '60vh', objectFit: 'contain', borderRadius: '10px', margin: '15px 0' }} 
+                    />
+                    <button className="btn-modal" onClick={() => setImagenSeleccionada(null)}>Cerrar</button>
+                </Modal>
+            )}
+
             <BarraNavegacion />
         </div>
     );

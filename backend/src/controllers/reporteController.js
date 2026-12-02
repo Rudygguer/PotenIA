@@ -8,8 +8,8 @@ const crearReporte = async (req, res) => {
         const id_usuario = req.usuario.id; 
         const { id_producto, tipo_dano, descripcion, id_ubicacion } = req.body;
         
-        // req.file es el archivo que subió Multer. Si no hay foto, será undefined.
-        const ruta_archivo = req.file ? `/uploads/${req.file.filename}` : null;
+        // Cloudinary devuelve la URL completa en req.file.path
+        const ruta_archivo = req.file ? req.file.path : null; 
 
         if (!id_producto || !tipo_dano) {
             return res.status(400).json({ mensaje: 'El producto y el tipo de daño son obligatorios' });

@@ -1,35 +1,23 @@
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs'); // [NUEVO]
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const cloudinary = require('cloudinary').v2;
 
-// [NUEVO] Crear la carpeta automáticamente si no existe
-const uploadDir = 'uploads';
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir);
-}
+// Configuramos Cloudinary usando la variable de entorno
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
-// Configuración de dónde y cómo se guardan los archivos
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        // Los guardaremos en la carpeta 'uploads' de la raíz del backend
-        cb(null, 'uploads/'); 
-    },
-    filename: (req, file, cb) => {
-        // Le damos un nombre único: fecha actual + nombre original
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + path.extname(file.originalname));
+// Configuramos el almacenamiento en la nube
+const storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+        folder: 'potenia_evidencias', // Nombre de la carpeta en Cloudinary
+        allowed_formats: ['jpg', 'png', 'jpeg', 'webp'], // Formatos permitidos
     }
 });
 
-// Filtro para aceptar solo imágenes (opcional pero recomendado)
-const fileFilter = (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
-        cb(null, true);
-    } else {
-        cb(new Error('El archivo debe ser una imagen'), false);
-    }
-};
-
-const upload = multer({ storage: storage, fileFilter: fileFilter });
+const upload = multer({ storage: storage });
 
 module.exports = upload;
