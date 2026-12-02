@@ -212,14 +212,15 @@ function GestionUbicacionesPage() {
                             onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
                         />
 
-                        <label>Tipo de zona (opcional)</label>
-                        <input
-                            type="text"
-                            maxLength={50}
-                            placeholder="Ej. Refrigerada, Temperatura ambiente..."
-                            value={formData.tipo_zona}
-                            onChange={(e) => setFormData({ ...formData, tipo_zona: e.target.value })}
-                        />
+                        <label>Tipo de Zona</label>
+                        <select 
+                            value={formData.tipo_zona || ''} 
+                            onChange={(e) => setFormData({...formData, tipo_zona: e.target.value})}>
+                            <option value="General">General (Estantería normal)</option>
+                            <option value="Refrigerada">Refrigerada</option>
+                            <option value="Temperatura ambiente">Temperatura ambiente</option>
+                            <option value="Zona peligrosa">Zona peligrosa</option>
+                        </select>
 
                         <div className="botones-formulario">
                             <button type="button" className="btn-cancelar" onClick={() => setModalFormulario(false)}>

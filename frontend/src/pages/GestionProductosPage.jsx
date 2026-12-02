@@ -33,6 +33,7 @@ function GestionProductosPage() {
     const [proveedores, setProveedores] = useState([]);   // opciones del select de proveedor
     const [ubicaciones, setUbicaciones] = useState([]);   // opciones del select de ubicación
     const [busqueda, setBusqueda] = useState('');          // texto del buscador
+    const [filtroProveedor, setFiltroProveedor] = useState('todos'); // [NUEVO] Filtro por proveedor
     const [productoSeleccionado, setProductoSeleccionado] = useState(null); // null = nadie seleccionado
     const [editando, setEditando] = useState(false);       // false = crear, true = editar
     const [formData, setFormData] = useState(formularioVacio); // lo que se escribe en el formulario
@@ -178,10 +179,12 @@ function GestionProductosPage() {
     };
 
     // ---------- DATOS DERIVADOS ----------
-    // Lista nueva con solo los productos cuyo nombre contiene lo buscado (sin importar mayúsculas)
-    const productosFiltrados = productos.filter(producto =>
-        producto.nombre.toLowerCase().includes(busqueda.toLowerCase())
-    );
+    // [CAMBIO] Ahora filtra por nombre Y por proveedor
+    const productosFiltrados = productos.filter(producto => {
+        const coincideNombre = producto.nombre.toLowerCase().includes(busqueda.toLowerCase());
+        const coincideProveedor = filtroProveedor === 'todos' || producto.nombre_empresa === filtroProveedor;
+        return coincideNombre && coincideProveedor;
+    });
 
     // ---------- RENDERIZADO (lo que se ve en pantalla) ----------
     return (
@@ -192,7 +195,7 @@ function GestionProductosPage() {
 
             <div className="contenedor-lista-verde">
 
-                {/* BUSCADOR */}
+                {/* [CAMBIO] BUSCADOR Y FILTRO POR PROVEEDOR */}
                 <div className="barra-acciones-filtros">
                     <input
                         type="text"
@@ -201,27 +204,55 @@ function GestionProductosPage() {
                         onChange={(e) => setBusqueda(e.target.value)}
                         className="input-busqueda"
                     />
+                    <select 
+                        className="select-filtro" 
+                        value={filtroProveedor} 
+                        onChange={(e) => setFiltroProveedor(e.target.value)}
+                    >
+                        <option value="todos">Todos los proveedores</option>
+                        {proveedores.map(p => (
+                            <option key={p.id_proveedor} value={p.nombre_empresa}>{p.nombre_empresa}</option>
+                        ))}
+                    </select>
                 </div>
 
                 {/* LISTA: un elemento por cada producto filtrado */}
                 <div className="lista-usuarios">
-                    {productosFiltrados.map((producto) => (
-                        <div
-                            key={producto.id_producto}
-                            className={`item-usuario ${!producto.activo ? 'inactivo' : ''} ${productoSeleccionado?.id_producto === producto.id_producto ? 'seleccionado' : ''}`}
-                            onClick={() => setProductoSeleccionado(producto)}
-                        >
-                            <div className="info-usuario-lista">
-                                <div>
-                                    <span className="nombre-lista">{producto.nombre}</span>
-                                    <span style={{ fontSize: '0.8rem' }}>
-                                        Stock: {producto.stock} | {producto.nombre_empresa}
-                                    </span>{' '}
-                                    <span className="rol-badge">{producto.codigo}</span>
+                    {productosFiltrados.map((producto) => {
+                        // [CAMBIO] Lógica de colores según el stock
+                        const isSelected = productoSeleccionado?.id_producto === producto.id_producto;
+                        let colorFondo = undefined; // undefined usa el color por defecto del CSS
+                        let textoAlerta = '';
+
+                        if (producto.activo && !isSelected) {
+                            if (producto.stock === 0) {
+                                colorFondo = 'var(--naranja)';
+                                textoAlerta = ' (AGOTADO)';
+                            } else if (producto.stock <= 5) {
+                                colorFondo = '#e6b800'; // Amarillo oscuro
+                                textoAlerta = ' (BAJO)';
+                            }
+                        }
+
+                        return (
+                            <div
+                                key={producto.id_producto}
+                                className={`item-usuario ${!producto.activo ? 'inactivo' : ''} ${isSelected ? 'seleccionado' : ''}`}
+                                onClick={() => setProductoSeleccionado(producto)}
+                                style={colorFondo ? { backgroundColor: colorFondo } : {}}
+                            >
+                                <div className="info-usuario-lista">
+                                    <div>
+                                        <span className="nombre-lista">{producto.nombre}{textoAlerta}</span>
+                                        <span style={{ fontSize: '0.8rem' }}>
+                                            Stock: {producto.stock} | {producto.nombre_empresa}
+                                        </span>{' '}
+                                        <span className="rol-badge">{producto.codigo}</span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
 
                     {/* Mensaje si el filtro no deja ningún producto */}
                     {productosFiltrados.length === 0 && (
@@ -230,7 +261,7 @@ function GestionProductosPage() {
                 </div>
 
                 {/* BOTONES: Nuevo, Editar, Eliminar/Reactivar */}
-                    <BotonesCrud
+                <BotonesCrud
                     onNuevo={abrirCrear}
                     onEditar={abrirEditar}
                     onEliminar={solicitarEliminar}
@@ -283,13 +314,19 @@ function GestionProductosPage() {
                             required
                         />
 
+                        {/* [CAMBIO] De input a select para Condiciones */}
                         <label>Condiciones de guardado (opcional)</label>
-                        <input
-                            type="text"
-                            maxLength={300}
-                            value={formData.condiciones_guardado}
+                        <select
+                            value={formData.condiciones_guardado || ''}
                             onChange={(e) => setFormData({ ...formData, condiciones_guardado: e.target.value })}
-                        />
+                        >
+                            <option value="">Selecciona una condición</option>
+                            <option value="Lugar seco">Lugar seco</option>
+                            <option value="Lugar fresco">Lugar fresco</option>
+                            <option value="Ventilado">Ventilado</option>
+                            <option value="Refrigerado">Refrigerado</option>
+                            <option value="Congelado">Congelado</option>
+                        </select>
 
                         {/* LISTA DESPLEGABLE RELACIONADA: se ve el nombre, se guarda el id */}
                         <label>Proveedor</label>
@@ -337,7 +374,6 @@ function GestionProductosPage() {
                 <Modal tipo="exito" onClose={() => setModalQR(false)}>
                     <h3>Código QR del Producto</h3>
                     <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '10px', display: 'inline-block', margin: '20px 0', border: '2px solid var(--verde)' }}>
-                        {/* La librería recibe el valor (texto) y el tamaño */}
                         <QRCode value={productoSeleccionado.qr_code || 'SIN-CODIGO'} size={200} />
                     </div>
                     <p style={{ fontWeight: 'bold' }}>{productoSeleccionado.nombre}</p>

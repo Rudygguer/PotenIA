@@ -6,11 +6,10 @@ import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 
 function UbicacionesAlmacenistaPage() {
-    // [ESTADO] Guarda la lista de ubicaciones que trae el backend
     const [ubicaciones, setUbicaciones] = useState([]);
+    const [filtroZona, setFiltroZona] = useState('todas'); // [NUEVO] Estado del filtro
     const [error, setError] = useState('');
 
-    // [EFECTO] Se ejecuta al cargar la página para pedir los datos
     useEffect(() => {
         axios.get('/api/ubicaciones')
             .then(res => setUbicaciones(res.data))
@@ -20,44 +19,36 @@ function UbicacionesAlmacenistaPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            
-            {/* Usamos un emoji temporal para evitar problemas con los SVG */}
             <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📍</span>} titulo="Ubicaciones de Bodega" />
             
-            <div className="contenedor-lista-verde" style={{ height: '65vh' }}>
+            {/* [NUEVO] Selector de filtro */}
+            <div style={{ textAlign: 'center', marginBottom: '15px' }}>
+                <select 
+                    className="select-filtro" 
+                    value={filtroZona} 
+                    onChange={(e) => setFiltroZona(e.target.value)}
+                >
+                    <option value="todas">Todas las zonas</option>
+                    <option value="General">General</option>
+                    <option value="Refrigerada">Refrigerada</option>
+                    <option value="Temperatura ambiente">Temperatura ambiente</option>
+                    <option value="Zona peligrosa">Zona peligrosa</option>
+                </select>
+            </div>
+
+            <div className="contenedor-lista-verde" style={{ height: '60vh' }}>
                 {error && <p style={{ color: 'var(--naranja)', textAlign: 'center', fontWeight: 'bold' }}>{error}</p>}
                 
-                <p style={{ textAlign: 'center', marginBottom: '15px', color: 'var(--azul)' }}>
-                    Consulta las zonas disponibles para almacenar productos:
-                </p>
-
                 <div className="lista-usuarios">
-                    {ubicaciones.length === 0 ? (
-                        <p style={{ textAlign: 'center', marginTop: '20px' }}>No hay ubicaciones registradas.</p>
+                    {/* [CAMBIO] Filtramos la lista antes de mapearla */}
+                    {ubicaciones.filter(u => filtroZona === 'todas' || u.tipo_zona === filtroZona).length === 0 ? (
+                        <p style={{ textAlign: 'center', marginTop: '20px' }}>No hay ubicaciones en esta zona.</p>
                     ) : (
-                        ubicaciones.map(ubi => (
-                            <div key={ubi.id_ubicacion} style={{ 
-                                backgroundColor: 'white', 
-                                border: '2px solid var(--azulClaro)', 
-                                borderRadius: '10px', 
-                                padding: '15px',
-                                marginBottom: '10px',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: '5px'
-                            }}>
+                        ubicaciones.filter(u => filtroZona === 'todas' || u.tipo_zona === filtroZona).map(ubi => (
+                            <div key={ubi.id_ubicacion} style={{ backgroundColor: 'white', border: '2px solid var(--azulClaro)', borderRadius: '10px', padding: '15px', marginBottom: '10px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <strong style={{ color: 'var(--azul)', fontSize: '1.1rem' }}>
-                                        {ubi.codigo}
-                                    </strong>
-                                    <span style={{ 
-                                        backgroundColor: 'var(--verde)', 
-                                        color: 'white', 
-                                        padding: '3px 8px', 
-                                        borderRadius: '5px', 
-                                        fontSize: '0.8rem',
-                                        textTransform: 'capitalize'
-                                    }}>
+                                    <strong style={{ color: 'var(--azul)', fontSize: '1.1rem' }}>{ubi.codigo}</strong>
+                                    <span style={{ backgroundColor: 'var(--verde)', color: 'white', padding: '3px 8px', borderRadius: '5px', fontSize: '0.8rem' }}>
                                         {ubi.tipo_zona || 'General'}
                                     </span>
                                 </div>
@@ -67,10 +58,8 @@ function UbicacionesAlmacenistaPage() {
                     )}
                 </div>
             </div>
-            
             <BarraNavegacion />
         </div>
     );
 }
-
 export default UbicacionesAlmacenistaPage;
