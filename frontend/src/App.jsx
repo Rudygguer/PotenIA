@@ -12,6 +12,7 @@ import GenerarQRPage from './pages/GenerarQRPage';
 import EscannerPage from './pages/EscannerPage';
 import ReportarDanoPage from './pages/ReportarDanoPage';
 import MisReportesPage from './pages/MisReportesPage';
+import UbicacionesAlmacenistaPage from './pages/UbicacionesAlmacenistaPage';
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
     <Route path="/escanear" element={<EscannerPage />} />
     <Route path="/reportar" element={<ReportarDanoPage />} />
     <Route path="/mis-reportes" element={<MisReportesPage />} />
+    <Route path="/ubicacion" element={<UbicacionesAlmacenistaPage />} />
   </Route>
 </Routes>
   );
