@@ -4,7 +4,11 @@ const pool = require('../config/database');
 const registrarSalida = async (req, res) => {
     try {
         const { id_producto, cantidad } = req.body;
-        // El ID del usuario que hace la salida viene del token JWT
+        
+        // Validar que el usuario esté en la petición (esto viene del middleware)
+        if (!req.usuario || !req.usuario.id) {
+            return res.status(401).json({ mensaje: 'Usuario no autenticado correctamente' });
+        }
         const id_usuario = req.usuario.id; 
 
         if (!id_producto || !cantidad || cantidad <= 0) {
