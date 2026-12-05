@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios'; // Importamos Axios para hacer peticiones HTTP
 import '../styles/LoginPage.css'; 
+import Modal from '../components/Modal';
 
 // 2. COMPONENTE
 function LoginPage() {
@@ -11,6 +12,8 @@ function LoginPage() {
     const [numeroEmpleado, setNumeroEmpleado] = useState(''); 
     const [contrasena, setContrasena] = useState('');
     const [error, setError] = useState(''); // Para mostrar errores si falla
+    // Aviso informativo de los enlaces de abajo: null = cerrado, o { titulo, texto }
+    const [aviso, setAviso] = useState(null);
 
     const navigate = useNavigate();
 
@@ -88,11 +91,30 @@ function LoginPage() {
                 </form>
 
                 <div className="enlaces">
-                    <a href="#">Olvidé mi contraseña</a>  {/* aqui luego tengo que conectarlo a la base de datos */}
-                    <a href="#">Crear usuario</a>         {/* se debe poder crear usuario pero primero pide autenticar con admin o solo le dice que se ponga en contacto con un admin*/}
+                    <a href="#" onClick={(e) => {
+                        e.preventDefault();
+                        setAviso({
+                            titulo: 'Olvidé mi contraseña',
+                            texto: 'Por seguridad, la contraseña solo la restablece un administrador. Comunícate con el administrador de PotenIA y pídele una contraseña nueva.'
+                        });
+                    }}>Olvidé mi contraseña</a>
+                    <a href="#" onClick={(e) => {
+                        e.preventDefault();
+                        setAviso({
+                            titulo: 'Crear usuario',
+                            texto: 'Los usuarios los crea un administrador. Comunícate con el administrador de PotenIA para que te registre y te asigne tu número de empleado.'
+                        });
+                    }}>Crear usuario</a>
                 </div>
             </div>
-            
+
+            {aviso && (
+                <Modal tipo="exito" onClose={() => setAviso(null)}>
+                    <h3>{aviso.titulo}</h3>
+                    <p>{aviso.texto}</p>
+                    <button className="btn-modal" onClick={() => setAviso(null)}>Entendido</button>
+                </Modal>
+            )}
         </div>
     );
 }
