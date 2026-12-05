@@ -13,6 +13,7 @@ const proveedorRoutes = require('./src/routes/proveedorRoutes');
 const ubicacionRoutes = require('./src/routes/ubicacionRoutes');
 const { verificarToken, verificarPermisos } = require('./src/middleware/authMiddleware');
 const reporteRoutes = require('./src/routes/reporteRoutes');
+const salidaRoutes = require('./src/routes/salidaRoutes');
 
 // 3. Inicializamos Express (crea la aplicación)
 const app = express();
@@ -34,6 +35,7 @@ app.use('/api/productos', productoRoutes);
 app.use('/api/proveedores', proveedorRoutes);
 app.use('/api/ubicaciones', ubicacionRoutes);
 app.use('/api/reportes', reporteRoutes);
+app.use('/api/salidas', salidaRoutes);
 
 
 // 6. Encendemos el servidor
