@@ -1,6 +1,9 @@
 const pool = require('../config/database'); // Traemos la conexión a PostgreSQL
 const bcrypt = require('bcryptjs');
 const jsonwebtoken = require('jsonwebtoken');
+
+// ⚠ PRUEBA: el token dura 3 minutos. Para producción volver a '1h'.
+const DURACION_TOKEN = '3m';
 // Función para el Login
 const login = async (req, res) => {
     try {
@@ -36,7 +39,7 @@ const login = async (req, res) => {
         const token = jsonwebtoken.sign(
             { id: usuarioDB.id_usuario, rol: usuarioDB.rol }, // 1. qué guarda el token
                 process.env.JWT_SECRET,                            // 2. con qué clave se firma
-                    { expiresIn: '1h' }                                // 3. cuánto dura
+                    { expiresIn: DURACION_TOKEN }                      // 3. cuánto dura
 );
 
         // 6. Si todo está bien, respondemos con éxito
@@ -58,4 +61,27 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { login };
+// Renovar sesión: el usuario aún tiene un token válido y pide uno nuevo
+const renovar = async (req, res) => {
+    try {
+        const resultado = await pool.query('SELECT id_usuario, rol, activo FROM usuarios WHERE id_usuario = $1', [req.usuario.id]);
+        const usuarioDB = resultado.rows[0];
+
+        // Si lo desactivaron mientras tanto, no se renueva
+        if (!usuarioDB || !usuarioDB.activo) {
+            return res.status(401).json({ mensaje: 'Tu usuario ya no está activo' });
+        }
+
+        const token = jsonwebtoken.sign(
+            { id: usuarioDB.id_usuario, rol: usuarioDB.rol },
+            process.env.JWT_SECRET,
+            { expiresIn: DURACION_TOKEN }
+        );
+        res.json({ token });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensaje: 'Error en el servidor' });
+    }
+};
+
+module.exports = { login, renovar };

@@ -15,9 +15,13 @@ import MisReportesPage from './pages/MisReportesPage';
 import UbicacionesAlmacenistaPage from './pages/UbicacionesAlmacenistaPage';
 import SalidasPage from './pages/SalidasPage';
 import InformeIAPage from './pages/InformeIAPage';
+import NotFoundPage from './pages/NotFoundPage';
+import AvisoSesion from './components/AvisoSesion';
 
 function App() {
   return (
+    <>
+    <AvisoSesion />
     <Routes>
   <Route path="/" element={<Navigate to="/login" />} />
   <Route path="/login" element={<LoginPage />} />
@@ -44,7 +48,11 @@ function App() {
     <Route path="/ubicacion" element={<UbicacionesAlmacenistaPage />} />
     <Route path="/salidas" element={<SalidasPage />} />
   </Route>
+
+  {/* Cualquier dirección que no coincida con las de arriba */}
+  <Route path="*" element={<NotFoundPage />} />
 </Routes>
+    </>
   );
 }
 

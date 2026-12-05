@@ -1,0 +1,15 @@
+.no-encontrada {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    background-color: var(--blanco);
+}
+.no-encontrada-logo { width: 160px; max-width: 60%; height: auto; }
+.no-encontrada h1 { font-family: 'Montserrat', sans-serif; font-size: 4rem; color: var(--azul); margin: 0; }
+.no-encontrada h2 { font-family: 'Montserrat', sans-serif; color: var(--azul); margin: 0; }
+.no-encontrada p { font-family: 'Open Sans', sans-serif; color: var(--gris); margin: 0 0 15px; }

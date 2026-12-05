@@ -15,6 +15,21 @@ axios.interceptors.request.use((config) => {
     return config;
 });
 
+// Si el servidor dice 401 (token vencido o inválido) en cualquier pantalla, volvemos al login.
+// El login mismo se excluye: allí un 401 solo significa "contraseña incorrecta".
+axios.interceptors.response.use(
+    (respuesta) => respuesta,
+    (error) => {
+        const url = error.config?.url || '';
+        if (error.response?.status === 401 && !url.includes('/auth/login') && sessionStorage.getItem('token')) {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('usuario');
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
+    }
+);
+
 axios.defaults.baseURL = import.meta.env.VITE_API_URL;
 
 createRoot(document.getElementById('root')).render(
