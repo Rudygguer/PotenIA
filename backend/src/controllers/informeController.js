@@ -68,26 +68,18 @@ const reemplazarCodigos = (valor, nombres) => {
     return valor;
 };
 
-// Esquema JSON que le pedimos a Gemini: solo incluye las secciones que se eligieron
-const construirEsquema = (pedidas) => {
-    const seccionConPuntos = {
-        type: 'object',
-        properties: {
-            texto: { type: 'string' },
-            puntos: { type: 'array', items: { type: 'string' } }
-        },
-        required: ['texto', 'puntos']
-    };
-    const propiedades = {};
+// Ejemplo de la forma del JSON que debe devolver Gemini (solo con las secciones pedidas). Va dentro del prompt
+const construirEjemplo = (pedidas) => {
+    const ejemplo = {};
     for (const clave of pedidas) {
-        if (clave === 'resumen') propiedades.resumen = { type: 'string' };
-        else if (clave === 'recomendaciones') propiedades.recomendaciones = { type: 'array', items: { type: 'string' } };
-        else propiedades[clave] = seccionConPuntos;
+        if (clave === 'resumen') ejemplo.resumen = 'texto del resumen';
+        else if (clave === 'recomendaciones') ejemplo.recomendaciones = ['recomendación 1', 'recomendación 2'];
+        else ejemplo[clave] = { texto: 'una o dos frases', puntos: ['frase corta 1', 'frase corta 2'] };
     }
-    return { type: 'object', properties: propiedades, required: pedidas };
+    return JSON.stringify(ejemplo, null, 2);
 };
 
-// Gemini garantiza la forma del JSON, pero no que el contenido sea correcto: lo revisamos nosotros.
+// Gemini devuelve JSON válido, pero no garantizamos que tenga las secciones ni el contenido correctos: lo revisamos nosotros.
 // Devuelve el informe limpio o null si falta alguna sección pedida o viene mal formada.
 const limpiarTexto = (t) => (typeof t === 'string' ? t.trim().slice(0, 1500) : '');
 
@@ -227,6 +219,9 @@ Formato de cada sección:
 - "resumen" es un texto. "recomendaciones" es una lista de textos.
 - Las demás secciones tienen "texto" (1 o 2 frases) y "puntos" (lista de frases cortas, puede estar vacía).
 
+Responde SOLO con un JSON con esta forma (cambia el contenido, no los nombres de las claves):
+${construirEjemplo(pedidas)}
+
 Reglas:
 - Usa solo los datos entregados. No inventes cifras, productos ni personas.
 - Si un dato es 0 o está vacío, dilo con claridad (por ejemplo "no hubo salidas en el periodo").
@@ -289,11 +284,11 @@ const generarInforme = async (req, res) => {
                 },
                 body: JSON.stringify({
                     contents: [{ parts: [{ text: prompt }] }],
+                    // responseMimeType hace que Gemini devuelva JSON válido. La forma exacta del JSON se la explicamos en el prompt
+                    // y la comprobamos nosotros en validarRespuesta()
                     generationConfig: {
                         temperature: 0.3,
-                        responseFormat: {
-                            text: { mimeType: 'application/json', schema: construirEsquema(pedidas) }
-                        }
+                        responseMimeType: 'application/json'
                     }
                 }),
                 signal: controlador.signal
@@ -357,4 +352,4 @@ const generarInforme = async (req, res) => {
     }
 };
 
-module.exports = { generarInforme, validarPeriodo, validarRespuesta, reemplazarCodigos, construirEsquema };
+module.exports = { generarInforme, validarPeriodo, validarRespuesta, reemplazarCodigos, construirEjemplo };
