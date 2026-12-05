@@ -23,6 +23,26 @@ const obtenerUbicaciones = async (req, res) => {
     }
 };
 
+// ---------- 1.1 LISTAR CON RESUMEN (NUEVA FUNCIÓN) ----------
+// Trae las ubicaciones con el total de productos y el stock que tienen
+const obtenerUbicacionesResumen = async (req, res) => {
+    try {
+        const sql = `SELECT u.id_ubicacion, u.codigo, u.edificio, u.pasillo, u.nivel, u.estante, 
+                            u.descripcion, u.tipo_zona, u.activo,
+                            COUNT(p.id_producto)::int AS total_productos,
+                            COALESCE(SUM(p.stock), 0)::int AS stock_total
+                    FROM ubicacion u
+                    LEFT JOIN productos p ON u.id_ubicacion = p.id_ubicacion AND p.activo = true
+                    GROUP BY u.id_ubicacion
+                    ORDER BY u.codigo ASC`;
+        const resultado = await pool.query(sql);
+        res.json(resultado.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensaje: 'Error al obtener el resumen de ubicaciones' });
+    }
+};
+
 // ---------- 2. CREAR ----------
 const crearUbicacion = async (req, res) => {
     try {
@@ -124,6 +144,7 @@ const reactivarUbicacion = async (req, res) => {
 
 module.exports = {
     obtenerUbicaciones,
+    obtenerUbicacionesResumen, // <-- Agregado para solucionar el error en Render
     crearUbicacion,
     actualizarUbicacion,
     eliminarUbicacion,
