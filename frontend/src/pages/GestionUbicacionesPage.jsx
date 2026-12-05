@@ -62,7 +62,7 @@ function GestionUbicacionesPage() {
         setFormData({
             edificio: ubicacionSeleccionada.edificio,
             pasillo: ubicacionSeleccionada.pasillo,
-            nivel: ubicacionSeleccionada.nivel.toString(),
+            nivel: ubicacionSeleccionada.nivel ? ubicacionSeleccionada.nivel.toString() : '1',
             estante: ubicacionSeleccionada.estante,
             descripcion: ubicacionSeleccionada.descripcion,
             tipo_zona: ubicacionSeleccionada.tipo_zona
