@@ -1,9 +1,9 @@
 const pool = require('../config/database');
 
-// Función auxiliar para generar el código automáticamente (Ej: BOD-A-1-01)
+// Función auxiliar para generar el código automáticamente (Ej: BP-A-1-01)
 const generarCodigo = (edificio, pasillo, nivel, estante) => {
-    // Tomamos las primeras 3 letras del edificio en mayúscula
-    const prefijoEdificio = edificio.trim().substring(0, 3).toUpperCase();
+    // Primera letra de cada palabra del edificio, en mayúscula (Ej: "Bodega Norte" -> "BN")
+    const prefijoEdificio = edificio.trim().split(/\s+/).map(palabra => palabra[0]).join('').toUpperCase();
     const p = pasillo.trim().toUpperCase();
     const e = estante.trim().padStart(2, '0'); // Asegura que el estante tenga 2 dígitos (ej. 1 -> 01)
     return `${prefijoEdificio}-${p}-${nivel}-${e}`;
