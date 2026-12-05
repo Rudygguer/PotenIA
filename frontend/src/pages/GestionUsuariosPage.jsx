@@ -193,6 +193,13 @@ function GestionUsuariosPage() {
                     </select>
                 </div>
 
+                {/* RESUMEN: usuarios activos y cuántos hay de cada rol */}
+                <p style={{ textAlign: 'center', fontWeight: 'bold', color: 'var(--azul)', margin: '8px 0' }}>
+                    Usuarios activos: {usuarios.filter(u => u.activo).length}
+                    {' · '}Administradores: {usuarios.filter(u => u.activo && u.rol === 'admin').length}
+                    {' · '}Almacenistas: {usuarios.filter(u => u.activo && u.rol === 'almacenista').length}
+                </p>
+
                 {/* LISTA DE USUARIOS */}
                 <div className="lista-usuarios">
                     {usuarios
