@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import axios from 'axios';
 import '../styles/GestionUsuariosPage.css'; // Reutilizamos estilos base
 import '../styles/InformeIAPage.css';       // Estilos propios del informe (pantalla e impresión)
@@ -57,12 +57,16 @@ function InformeIAPage() {
     const [resultado, setResultado] = useState(null);  // { informe, secciones, periodo, generado }
     const [cargando, setCargando] = useState(false);   // true mientras esperamos a la IA
     const [error, setError] = useState('');
+    // Candado inmediato: el estado "cargando" tarda un instante en actualizarse y dos clics
+    // muy seguidos podrían pasar los dos. La referencia cambia al momento.
+    const generandoRef = useRef(false);
 
     const cambiarSeccion = (clave) => {
         setSecciones({ ...secciones, [clave]: !secciones[clave] });
     };
 
     const generarInforme = async () => {
+        if (generandoRef.current) return; // ya hay un informe en camino
         // Revisiones rápidas antes de molestar al servidor (el servidor las repite)
         if (!OPCIONES_DATOS.some(op => secciones[op.clave])) {
             setError('Elige al menos una sección de datos (inventario, movimiento, daños o usuarios).');
@@ -77,15 +81,22 @@ function InformeIAPage() {
             return;
         }
 
+        generandoRef.current = true;
         setCargando(true);
         setError('');
         try {
-            const respuesta = await axios.post('/api/ia', { secciones, desde, hasta });
+            // timeout: si la IA no responde en 90 segundos, dejamos de esperar
+            const respuesta = await axios.post('/api/ia', { secciones, desde, hasta }, { timeout: 90000 });
             setResultado(respuesta.data);
         } catch (err) {
-            setError(err.response?.data?.mensaje || 'No se pudo generar el informe');
+            if (err.code === 'ECONNABORTED') {
+                setError('El informe está tardando demasiado. Intenta de nuevo en un momento.');
+            } else {
+                setError(err.response?.data?.mensaje || 'No se pudo generar el informe');
+            }
         } finally {
             // Se ejecuta siempre, haya salido bien o mal: volvemos a habilitar el botón
+            generandoRef.current = false;
             setCargando(false);
         }
     };
@@ -184,6 +195,14 @@ function InformeIAPage() {
                         )}
                     </div>
                 </div>
+
+                {/* ---------- Indicador de carga (mientras responde la IA) ---------- */}
+                {cargando && (
+                    <div className="informe-cargando no-imprimir" role="status">
+                        <img src="/imagenes/Logo_Potenia_pequeno.png" alt="PotenIA" />
+                        <p>Generando informe, puede tardar unos segundos...</p>
+                    </div>
+                )}
 
                 {/* ---------- Documento del informe (esto es lo que se imprime) ---------- */}
                 {resultado && (
