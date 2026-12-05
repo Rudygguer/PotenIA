@@ -11,6 +11,7 @@ function GenerarQRPage() {
     const [productos, setProductos] = useState([]);
     const [seleccionados, setSeleccionados] = useState([]);
     const [mostrarImpresion, setMostrarImpresion] = useState(false);
+    const [filtroUbicacion, setFiltroUbicacion] = useState(''); // '' = todas las ubicaciones
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -33,6 +34,26 @@ function GenerarQRPage() {
             setSeleccionados(seleccionados.filter(id => id !== id_producto));
         } else {
             setSeleccionados([...seleccionados, id_producto]);
+        }
+    };
+
+    // Ubicaciones distintas que tienen productos (se sacan de los mismos productos, sin pedir nada más al servidor)
+    const ubicaciones = [...new Set(productos.map(p => p.codigo))].sort();
+
+    // Productos que se ven según el filtro elegido
+    const visibles = filtroUbicacion
+        ? productos.filter(p => p.codigo === filtroUbicacion)
+        : productos;
+
+    const todosVisiblesSeleccionados = visibles.length > 0 && visibles.every(p => seleccionados.includes(p.id_producto));
+
+    // Marca (o desmarca) solo los productos que se ven. Lo que ya estaba seleccionado en otras ubicaciones se conserva
+    const seleccionarVisibles = () => {
+        const idsVisibles = visibles.map(p => p.id_producto);
+        if (todosVisiblesSeleccionados) {
+            setSeleccionados(seleccionados.filter(id => !idsVisibles.includes(id)));
+        } else {
+            setSeleccionados([...new Set([...seleccionados, ...idsVisibles])]);
         }
     };
 
@@ -80,8 +101,35 @@ function GenerarQRPage() {
                 
                 <p style={{ textAlign: 'center', marginBottom: '15px', fontWeight: 'bold' }}>Selecciona los productos a imprimir:</p>
 
+                {/* Filtro por ubicación y selección rápida de lo que se ve */}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                    <select
+                        value={filtroUbicacion}
+                        onChange={(e) => setFiltroUbicacion(e.target.value)}
+                        style={{ flex: 1, minWidth: '180px', padding: '8px', borderRadius: '8px', border: '2px solid var(--azul)', color: 'var(--azul)', fontFamily: 'var(--letraTextos)' }}
+                    >
+                        <option value="">Todas las ubicaciones</option>
+                        {ubicaciones.map(codigo => (
+                            <option key={codigo} value={codigo}>{codigo}</option>
+                        ))}
+                    </select>
+                    <button
+                        type="button"
+                        className="btn-guardar"
+                        style={{ padding: '8px 12px' }}
+                        onClick={seleccionarVisibles}
+                        disabled={visibles.length === 0}
+                    >
+                        {todosVisiblesSeleccionados ? 'Quitar los que se ven' : `Seleccionar los que se ven (${visibles.length})`}
+                    </button>
+                </div>
+
+                {visibles.length === 0 && (
+                    <p style={{ textAlign: 'center', marginBottom: '10px' }}>No hay productos en esta ubicación.</p>
+                )}
+
                 <div className="lista-usuarios">
-                    {productos.map((producto) => (
+                    {visibles.map((producto) => (
                         <div 
                             key={producto.id_producto} 
                             className={`item-usuario ${seleccionados.includes(producto.id_producto) ? 'seleccionado' : ''}`}
@@ -95,6 +143,7 @@ function GenerarQRPage() {
                                 </div>
                                 <div>
                                     <span className="nombre-lista">{producto.nombre}</span>
+                                    <small style={{ display: 'block', opacity: 0.85 }}>{producto.codigo}</small>
                                 </div>
                             </div>
                         </div>

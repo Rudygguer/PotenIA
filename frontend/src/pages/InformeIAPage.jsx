@@ -121,9 +121,11 @@ function InformeIAPage() {
     };
 
     return (
-        <div className="contenedor-principal-admin">
+        <div className="contenedor-principal-admin pagina-informe">
             <BotonSalir />
-            <HeaderModulo icono={<IconoIA />} titulo="Informe con IA" />
+            <div className="no-imprimir">
+                <HeaderModulo icono={<IconoIA />} titulo="Informe con IA" />
+            </div>
 
             <div className="contenedor-lista-verde" style={{ height: 'auto', minHeight: '60vh', padding: '20px' }}>
 

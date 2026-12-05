@@ -183,49 +183,38 @@
     border-top: 1px solid #ddd;
 }
 
-/* ===== IMPRESIÓN / GUARDAR COMO PDF ===== */
+/* ===== IMPRESIÓN / GUARDAR COMO PDF =====
+   OJO: todo va dentro de .pagina-informe. Los CSS de Vite se cargan en TODA la app,
+   así que una regla de impresión sin ese prefijo afectaría también a otras páginas
+   (por ejemplo, dejaría en blanco la impresión de los códigos QR). */
 @media print {
-    @page {
-        size: A4;
-        margin: 15mm;
-    }
-
-    /* Ocultamos todo menos el documento del informe */
-    body * {
-        visibility: hidden;
-    }
-
-    body::before {
-        display: none;
-    }
-
-    .informe-controles,
-    .no-imprimir {
+    /* Ocultamos lo que no es el informe, solo dentro de esta página */
+    .pagina-informe .informe-controles,
+    .pagina-informe .no-imprimir,
+    .pagina-informe #boton_salida,
+    .pagina-informe #botones_navegacion {
         display: none !important;
     }
 
-    .informe-documento,
-    .informe-documento * {
-        visibility: visible;
+    /* El contenedor verde deja de verse como tarjeta: solo queda el documento */
+    .pagina-informe .contenedor-lista-verde {
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
     }
 
-    .informe-documento {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+    .pagina-informe .informe-documento {
         margin: 0;
         border: none;
         border-radius: 0;
     }
 
-    .informe-cuerpo,
-    .informe-encabezado {
+    .pagina-informe .informe-cuerpo {
         padding-left: 0;
         padding-right: 0;
-    }
-
-    .informe-encabezado {
-        padding-left: 12px;
     }
 }
