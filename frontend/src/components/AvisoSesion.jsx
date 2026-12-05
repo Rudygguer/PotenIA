@@ -3,8 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import Modal from './Modal';
 
-// ⚠ PRUEBA: avisa cuando faltan 2 minutos (el token dura 3). Para producción: 5 * 60
-const SEGUNDOS_AVISO = 2 * 60;
+// Avisa cuando faltan 5 minutos para que venza la sesión
+const SEGUNDOS_AVISO = 5 * 60;
 
 // Lee la fecha de vencimiento ("exp", en segundos) que viene dentro del token
 function leerExpiracion() {

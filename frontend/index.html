@@ -8,24 +8,27 @@
     <meta name="viewport" id="viewport" content="width=480" />
     <script>
       (function () {
-        // Algunos navegadores móviles ignoran el cambio del "content" de un meta ya existente,
-        // por eso se crea un meta nuevo cada vez que cambia la orientación.
-        function ajustarVista() {
-          var horizontal = window.innerWidth > window.innerHeight;
-          var viejo = document.getElementById('viewport');
-          var nuevo = document.createElement('meta');
-          nuevo.name = 'viewport';
-          nuevo.id = 'viewport';
-          nuevo.content = horizontal ? 'width=device-width, initial-scale=1' : 'width=480';
-          viejo.parentNode.replaceChild(nuevo, viejo);
+        // Vertical: ancho fijo de 480. Horizontal: ancho real del celular, para poder alejar la vista.
+        // El navegador lee el viewport al cargar la página; por eso, al girar el celular se recarga.
+        function esHorizontal() {
+          if (window.screen && screen.orientation && screen.orientation.type) {
+            return screen.orientation.type.indexOf('landscape') === 0;
+          }
+          return window.matchMedia('(orientation: landscape)').matches;
         }
-        var ultima = window.innerWidth > window.innerHeight;
-        window.addEventListener('resize', function () {
-          var ahora = window.innerWidth > window.innerHeight;
-          if (ahora !== ultima) { ultima = ahora; ajustarVista(); }
-        });
-        window.addEventListener('orientationchange', function () { setTimeout(ajustarVista, 200); });
-        ajustarVista();
+        var horizontal = esHorizontal();
+        var meta = document.getElementById('viewport');
+        meta.setAttribute('content', horizontal ? 'width=device-width, initial-scale=1' : 'width=480');
+
+        function alGirar() {
+          setTimeout(function () {
+            if (esHorizontal() !== horizontal) { window.location.reload(); }
+          }, 300);
+        }
+        window.addEventListener('orientationchange', alGirar);
+        if (screen.orientation && screen.orientation.addEventListener) {
+          screen.orientation.addEventListener('change', alGirar);
+        }
       })();
     </script>
   </head>

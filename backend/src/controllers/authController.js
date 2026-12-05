@@ -2,8 +2,8 @@ const pool = require('../config/database'); // Traemos la conexión a PostgreSQL
 const bcrypt = require('bcryptjs');
 const jsonwebtoken = require('jsonwebtoken');
 
-// ⚠ PRUEBA: el token dura 3 minutos. Para producción volver a '1h'.
-const DURACION_TOKEN = '3m';
+// Duración de la sesión (el token vence a la hora)
+const DURACION_TOKEN = '1h';
 // Función para el Login
 const login = async (req, res) => {
     try {
