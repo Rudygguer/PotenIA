@@ -352,7 +352,7 @@ function GestionProductosPage() {
                             <option value="">Selecciona una ubicación</option>
                             {ubicaciones.map((ubicacion) => (
                                 <option key={ubicacion.id_ubicacion} value={ubicacion.id_ubicacion}>
-                                    {ubicacion.codigo}
+                                    {ubicacion.codigo} · {ubicacion.tipo_zona} — {ubicacion.descripcion}
                                 </option>
                             ))}
                         </select>
