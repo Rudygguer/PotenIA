@@ -169,7 +169,7 @@ function GestionProveedoresPage() {
         <div className="contenedor-principal-admin">
             <BotonSalir />
 
-            <HeaderModulo icono={<IconoProveedores />} titulo="Gestión de Proveedores" />
+            <HeaderModulo icono={<IconoProveedores />} titulo="Gestión de proveedores" />
 
             <div className="contenedor-lista-verde">
 
@@ -189,7 +189,7 @@ function GestionProveedoresPage() {
                     {proveedoresFiltrados.map((proveedor) => (
                         <div
                             key={proveedor.id_proveedor}
-                            className={`item-usuario ${!proveedor.activo ? 'inactivo' : ''} ${proveedorSeleccionado?.id_proveedor === proveedor.id_proveedor ? 'seleccionado' : ''}`}
+                            className={`item-usuario item-proveedor ${!proveedor.activo ? 'inactivo' : ''} ${proveedorSeleccionado?.id_proveedor === proveedor.id_proveedor ? 'seleccionado' : ''}`}
                             onClick={() => setProveedorSeleccionado(proveedor)}
                         >
                             <div className="info-usuario-lista">

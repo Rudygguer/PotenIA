@@ -124,7 +124,7 @@ function GestionUbicacionesPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            <HeaderModulo icono={<IconoUbicacion />} titulo="Gestión de Ubicaciones" />
+            <HeaderModulo icono={<IconoUbicacion />} titulo="Gestión de ubicaciones" />
 
             <div className="contenedor-lista-verde">
                 <div className="lista-usuarios">

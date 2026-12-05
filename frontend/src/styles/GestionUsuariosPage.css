@@ -103,6 +103,8 @@
 
 .item-usuario:hover { transform: scale(1.02); }
 .item-usuario.seleccionado { background-color: var(--azul); box-shadow: 0 0 10px var(--azul); }
+/* En proveedores la tarjeta seleccionada es naranja: el avatar es azul y se perdía sobre un fondo azul */
+.item-usuario.item-proveedor.seleccionado { background-color: var(--naranja); box-shadow: 0 0 10px var(--naranja); }
 .item-usuario.inactivo { opacity: 0.5; background-color: var(--gris); }
 
 .info-usuario-lista { display: flex; align-items: center; gap: 15px; }

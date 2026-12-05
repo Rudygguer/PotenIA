@@ -7,6 +7,7 @@ import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 import Modal from '../components/Modal';
 import IconoEscanear from '../../public/icons/Escanear QR.svg?react';
+import { traducirLector } from '../utils/traducirLector';
 
 function EscannerPage() {
     const [producto, setProducto] = useState(null);
@@ -35,8 +36,10 @@ function EscannerPage() {
         };
 
         scanner.render(onScanSuccess, () => {});
+        const detenerTraduccion = traducirLector('reader'); // textos de la cámara en español
 
         return () => {
+            detenerTraduccion();
             scanner.clear().catch(e => console.error("Error al limpiar escáner", e));
         };
     }, [escaneando]);
@@ -44,7 +47,7 @@ function EscannerPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            <HeaderModulo icono={<IconoEscanear />} titulo="Escanear Producto" />
+            <HeaderModulo icono={<IconoEscanear />} titulo="Escanear QR" />
 
             <div className="contenedor-lista-verde" style={{ height: 'auto', padding: '20px' }}>
                 

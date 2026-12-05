@@ -59,7 +59,7 @@ function ReportarDanoPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            <HeaderModulo icono={<IconoReportes />} titulo="Reportar Daño" />
+            <HeaderModulo icono={<IconoReportes />} titulo="Reportar daño" />
 
             <div className="contenedor-lista-verde" style={{ height: 'auto' }}>
                 <form onSubmit={handleGuardar} className="formulario-usuario">

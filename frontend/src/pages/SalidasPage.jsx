@@ -7,6 +7,7 @@ import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 import Modal from '../components/Modal';
 import IconoSalidas from '../../public/icons/Salidas.svg?react';
+import { traducirLector } from '../utils/traducirLector';
 
 function SalidasPage() {
     const [salidas, setSalidas] = useState([]);       // historial del usuario
@@ -52,8 +53,10 @@ function SalidasPage() {
         };
 
         scanner.render(onScanSuccess, () => {});
+        const detenerTraduccion = traducirLector('reader'); // textos de la cámara en español
 
         return () => {
+            detenerTraduccion();
             scanner.clear().catch(() => {});
         };
     }, [paso, intento]);

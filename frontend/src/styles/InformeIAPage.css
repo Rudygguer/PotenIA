@@ -91,13 +91,14 @@
     min-width: 200px;
 }
 
-/* Bordes de color: azul en "Generar informe", naranja en "Imprimir / Guardar como PDF" */
-.informe-acciones button:nth-child(1) {
-    border: 3px solid var(--azul);
+/* Los botones son verdes (.btn-guardar) y pasan a azul al poner el mouse encima */
+.informe-acciones button:hover:not(:disabled) {
+    background-color: var(--azul);
 }
 
-.informe-acciones button:nth-child(2) {
-    border: 3px solid var(--naranja);
+.informe-acciones button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* ----- El documento del informe (se ve igual en pantalla y en el PDF) ----- */

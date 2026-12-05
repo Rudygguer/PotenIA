@@ -20,7 +20,7 @@ function UbicacionesAlmacenistaPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            <HeaderModulo icono={<IconoUbicacion />} titulo="Ubicaciones de Bodega" />
+            <HeaderModulo icono={<IconoUbicacion />} titulo="Ubicación" />
             
             <div style={{ textAlign: 'center', marginBottom: '15px' }}>
                 <select 

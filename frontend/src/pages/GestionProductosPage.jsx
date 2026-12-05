@@ -191,7 +191,7 @@ function GestionProductosPage() {
         <div className="contenedor-principal-admin">
             <BotonSalir />
 
-            <HeaderModulo icono={<IconoProductos />} titulo="Gestión de Productos" />
+            <HeaderModulo icono={<IconoProductos />} titulo="Gestión de productos" />
 
             <div className="contenedor-lista-verde">
 

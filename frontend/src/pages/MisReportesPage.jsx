@@ -14,7 +14,7 @@ function MisReportesPage() {
     
     const usuario = JSON.parse(sessionStorage.getItem('usuario'));
     const esAdmin = usuario?.rol === 'admin';
-    const tituloPagina = esAdmin ? 'Reportes de Daños' : 'Mis Reportes';
+    const tituloPagina = esAdmin ? 'Reportes de daños' : 'Mis reportes';
     
     const [error, setError] = useState('');
 

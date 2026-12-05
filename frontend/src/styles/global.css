@@ -242,6 +242,53 @@ h1, h2, h3, h4, h5 {
 
 
 
+/* --- CÁMARA / LECTOR QR (lo dibuja la librería html5-qrcode dentro de <div id="reader">) ---
+   Se usa en Escanear QR y en Salidas. Los !important son porque la librería escribe estilos en línea. */
+#reader {
+    border: none !important;
+    font-family: var(--letraTextos);
+    color: var(--azul);
+}
+
+#reader button {
+    background-color: var(--azul) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 20px !important;
+    padding: 10px 20px !important;
+    margin: 6px 4px !important;
+    font-family: var(--letraTextos);
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#reader button:hover:not(:disabled) {
+    background-color: var(--verde) !important;
+}
+
+#reader button:disabled {
+    background-color: var(--gris) !important;
+    cursor: not-allowed;
+}
+
+#reader a {
+    color: var(--azul) !important;
+    font-weight: bold;
+}
+
+#reader a:hover {
+    color: var(--verde) !important;
+}
+
+#reader select {
+    border: 2px solid var(--azul);
+    border-radius: 8px;
+    padding: 6px;
+    color: var(--azul);
+    font-family: var(--letraTextos);
+}
+
 .texto-modulo {
     color: var(--azul);
     font-size: 1.2rem;

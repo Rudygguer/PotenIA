@@ -124,7 +124,7 @@ function InformeIAPage() {
         <div className="contenedor-principal-admin pagina-informe">
             <BotonSalir />
             <div className="no-imprimir">
-                <HeaderModulo icono={<IconoIA />} titulo="Informe con IA" />
+                <HeaderModulo icono={<IconoIA />} titulo="Generar informe IA" />
             </div>
 
             <div className="contenedor-lista-verde" style={{ height: 'auto', minHeight: '60vh', padding: '20px' }}>
