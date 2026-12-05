@@ -5,6 +5,7 @@ import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 import Modal from '../components/Modal';
+import IconoMisReportes from '../../public/icons/Mis reportes.svg?react';
 
 function MisReportesPage() {
     const [reportes, setReportes] = useState([]);
@@ -27,7 +28,7 @@ function MisReportesPage() {
         <div className="contenedor-principal-admin">
             <BotonSalir />
             
-            <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📋</span>} titulo={tituloPagina} />
+            <HeaderModulo icono={<IconoMisReportes />} titulo={tituloPagina} />
             
             <div style={{ textAlign: 'center', marginBottom: '15px' }}>
                 <select 

@@ -17,8 +17,9 @@ const URL_API = '/api';
 // Íconos disponibles: son archivos de public/imagenes/proveedores/.
 // Esta lista debe ser igual a AVATARES_VALIDOS de proveedorController.js
 const listaAvatares = [
-    'proveedor_caja.svg', 'proveedor_camion.svg', 'proveedor_fabrica.svg', 'proveedor_bodega.svg',
-    'proveedor_tienda.svg', 'proveedor_contenedor.svg', 'proveedor_etiqueta.svg', 'proveedor_globo.svg'
+    'proveedor_tienda.svg', 'proveedor_distribuidor.svg', 'proveedor_alimentos.svg', 'proveedor_lacteos.svg',
+    'proveedor_granos.svg', 'proveedor_ropa.svg', 'proveedor_joyas.svg', 'proveedor_quimicos.svg',
+    'proveedor_tecnologia.svg', 'proveedor_salud.svg', 'proveedor_reciclaje.svg', 'proveedor_ferreteria.svg'
 ];
 
 // Formulario vacío. Está FUERA del componente porque no cambia y se usa en dos sitios.

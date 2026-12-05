@@ -6,7 +6,7 @@ import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 import Modal from '../components/Modal';
-import IconoSalidas from '../../public/icons/Gestion de productos.svg?react';
+import IconoSalidas from '../../public/icons/Salidas.svg?react';
 
 function SalidasPage() {
     const [salidas, setSalidas] = useState([]);       // historial del usuario

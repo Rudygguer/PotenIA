@@ -5,6 +5,7 @@ import '../styles/GestionUsuariosPage.css';
 import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
+import IconoQR from '../../public/icons/Generar QR.svg?react';
 
 
 function GenerarQRPage() {
@@ -94,7 +95,7 @@ function GenerarQRPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-                <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📦</span>} titulo="Generar Etiquetas QR" />
+                <HeaderModulo icono={<IconoQR />} titulo="Generar QR" />
 
             <div className="contenedor-lista-verde">
                 {error && <p style={{ color: 'var(--naranja)', textAlign: 'center', marginBottom: '10px' }}>{error}</p>}

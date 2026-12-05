@@ -91,6 +91,15 @@
     min-width: 200px;
 }
 
+/* Bordes de color: azul en "Generar informe", naranja en "Imprimir / Guardar como PDF" */
+.informe-acciones button:nth-child(1) {
+    border: 3px solid var(--azul);
+}
+
+.informe-acciones button:nth-child(2) {
+    border: 3px solid var(--naranja);
+}
+
 /* ----- El documento del informe (se ve igual en pantalla y en el PDF) ----- */
 
 .informe-documento {

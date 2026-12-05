@@ -5,10 +5,11 @@ const pool = require('../config/database');
 // Íconos permitidos para un proveedor (son archivos de frontend/public/imagenes/proveedores/).
 // Validamos contra esta lista para que nadie guarde un nombre de archivo cualquiera.
 const AVATARES_VALIDOS = [
-    'proveedor_caja.svg', 'proveedor_camion.svg', 'proveedor_fabrica.svg', 'proveedor_bodega.svg',
-    'proveedor_tienda.svg', 'proveedor_contenedor.svg', 'proveedor_etiqueta.svg', 'proveedor_globo.svg'
+    'proveedor_tienda.svg', 'proveedor_distribuidor.svg', 'proveedor_alimentos.svg', 'proveedor_lacteos.svg',
+    'proveedor_granos.svg', 'proveedor_ropa.svg', 'proveedor_joyas.svg', 'proveedor_quimicos.svg',
+    'proveedor_tecnologia.svg', 'proveedor_salud.svg', 'proveedor_reciclaje.svg', 'proveedor_ferreteria.svg'
 ];
-const AVATAR_POR_DEFECTO = 'proveedor_caja.svg';
+const AVATAR_POR_DEFECTO = 'proveedor_tienda.svg';
 
 // ---------- 0. LISTA PARA EL DESPLEGABLE DE PRODUCTOS (YA EXISTÍA, NO SE CAMBIA) ----------
 // Solo proveedores ACTIVOS y solo las columnas que necesita la lista desplegable

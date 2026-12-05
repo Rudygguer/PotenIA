@@ -105,10 +105,16 @@ body::before {
 }
 
 /* AQUÍ ESTÁ EL CAMBIO CLAVE: Íconos más grandes (de 60px a 85px) */
+/* El archivo .svg trae solo el dibujo. El cuadrado azul (esquinas redondeadas) lo dibuja el CSS:
+   background-color: currentColor toma el azul del enlace (y el verde en hover). */
 .icono-svg {
-    width: 85px; 
+    width: 85px;
     height: 85px;
-    fill: currentColor; 
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: currentColor;
+    border-radius: 10px;
+    fill: white;
 }
 
 .icono-grande span {
@@ -145,7 +151,8 @@ body::before {
         gap: 1.5rem; 
     }
     .icono-svg {
-        width: 70px; 
+        width: 70px;
         height: 70px;
+        padding: 16px;
     }
 }

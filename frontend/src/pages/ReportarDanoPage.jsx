@@ -6,6 +6,7 @@ import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 import Modal from '../components/Modal';
+import IconoReportes from '../../public/icons/Reporte de daños.svg?react';
 
 function ReportarDanoPage() {
     const navigate = useNavigate();
@@ -58,7 +59,7 @@ function ReportarDanoPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>⚠️</span>} titulo="Reportar Daño" />
+            <HeaderModulo icono={<IconoReportes />} titulo="Reportar Daño" />
 
             <div className="contenedor-lista-verde" style={{ height: 'auto' }}>
                 <form onSubmit={handleGuardar} className="formulario-usuario">

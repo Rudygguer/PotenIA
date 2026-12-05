@@ -6,7 +6,7 @@ import BarraNavegacion from '../components/BarraNavegacion';
 import BotonesCrud from '../components/BotonesCrud';
 import Modal from '../components/Modal';
 import HeaderModulo from '../components/HeaderModulo';
-import IconoUbicacion from '../../public/icons/Gestion de productos.svg?react'; // Usamos el de productos como fallback
+import IconoUbicacion from '../../public/icons/Gestion de ubicaciones.svg?react';
 
 const URL_API = '/api';
 

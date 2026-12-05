@@ -4,6 +4,7 @@ import '../styles/GestionUsuariosPage.css';
 import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
+import IconoUbicacion from '../../public/icons/Gestion de ubicaciones.svg?react';
 
 function UbicacionesAlmacenistaPage() {
     const [ubicaciones, setUbicaciones] = useState([]);
@@ -19,7 +20,7 @@ function UbicacionesAlmacenistaPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📍</span>} titulo="Ubicaciones de Bodega" />
+            <HeaderModulo icono={<IconoUbicacion />} titulo="Ubicaciones de Bodega" />
             
             <div style={{ textAlign: 'center', marginBottom: '15px' }}>
                 <select 

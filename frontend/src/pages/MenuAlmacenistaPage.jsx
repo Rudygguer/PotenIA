@@ -4,10 +4,12 @@ import '../styles/MenuAdminPage.css'; // reutilizamos los estilos del menú del 
 import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 
-// Reutilizamos íconos que ya tienes (luego puedes cambiarlos por otros)
-import IconoQR from '../../public/icons/Generar QR.svg?react';
+// Cada módulo tiene su ícono. Reportar daño y Ubicación usan los mismos archivos que el admin (misma función).
+import IconoEscanear from '../../public/icons/Escanear QR.svg?react';
 import IconoReportes from '../../public/icons/Reporte de daños.svg?react';
-import IconoSalidas from '../../public/icons/Gestion de productos.svg?react';
+import IconoMisReportes from '../../public/icons/Mis reportes.svg?react';
+import IconoUbicacion from '../../public/icons/Gestion de ubicaciones.svg?react';
+import IconoSalidas from '../../public/icons/Salidas.svg?react';
 
 function MenuAlmacenistaPage() {
     // Leemos al usuario que el login guardó en sessionStorage (viene como texto y lo pasamos a objeto)
@@ -33,7 +35,7 @@ function MenuAlmacenistaPage() {
             {/* Menú: un Link por cada módulo del almacenista */}
             <div className="MenuAdmin menu-tres">
                 <Link to="/escanear" className="icono-grande">
-                    <IconoQR className="icono-svg" />
+                    <IconoEscanear className="icono-svg" />
                     <span>Escanear QR</span>
                 </Link>
                 <Link to="/reportar" className="icono-grande">
@@ -41,11 +43,11 @@ function MenuAlmacenistaPage() {
                     <span>Reportar daño</span>
                 </Link>
                 <Link to="/mis-reportes" className="icono-grande">
-                    <IconoReportes className="icono-svg" />
+                    <IconoMisReportes className="icono-svg" />
                     <span>Mis reportes</span>
                 </Link>
                 <Link to="/ubicacion" className="icono-grande">
-                    <IconoReportes className="icono-svg" />
+                    <IconoUbicacion className="icono-svg" />
                     <span>Ubicación</span>
                 </Link>
                 <Link to="/salidas" className="icono-grande">

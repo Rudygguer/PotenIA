@@ -6,6 +6,7 @@ import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import HeaderModulo from '../components/HeaderModulo';
 import Modal from '../components/Modal';
+import IconoEscanear from '../../public/icons/Escanear QR.svg?react';
 
 function EscannerPage() {
     const [producto, setProducto] = useState(null);
@@ -43,8 +44,7 @@ function EscannerPage() {
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-            {/* Usamos un emoji temporal para no tener problemas con el SVG */}
-            <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📷</span>} titulo="Escanear Producto" />
+            <HeaderModulo icono={<IconoEscanear />} titulo="Escanear Producto" />
 
             <div className="contenedor-lista-verde" style={{ height: 'auto', padding: '20px' }}>
                 

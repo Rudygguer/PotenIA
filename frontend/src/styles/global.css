@@ -147,6 +147,7 @@ h1, h2, h3, h4, h5 {
 .icono-svg-pequeno {
     width: 28px; /* Ajustamos el tamaño del ícono para que quede centrado */
     height: 28px;
+    fill: currentColor; /* los archivos .svg traen solo el dibujo; el color lo pone el botón (blanco) */
 }
 
 
@@ -232,10 +233,11 @@ h1, h2, h3, h4, h5 {
     align-items: center;
 }
 
-/* HeaderModulo icono  */
+/* HeaderModulo icono: el archivo .svg trae solo el dibujo; el cuadrado azul lo pone .icono-modulo */
 .icono-modulo svg {
-       fill: none;
-       stroke: white;
+    width: 28px;
+    height: 28px;
+    fill: white;
 }
 
 

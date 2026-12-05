@@ -5,7 +5,7 @@ const { UMBRAL_STOCK_BAJO } = require('./dashboardController');
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
 // Si Gemini no responde en este tiempo (milisegundos), cancelamos la petición
-const TIEMPO_MAXIMO = 40000;
+const TIEMPO_MAXIMO = 90000;
 
 // ---------- CONSTANTES DEL PERIODO ----------
 const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;   // formato AAAA-MM-DD (el que entrega <input type="date">)
