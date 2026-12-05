@@ -69,4 +69,4 @@ const obtenerMetricas = async (req, res) => {
     }
 };
 
-module.exports = { obtenerMetricas, calcularMetricas };
+module.exports = { obtenerMetricas, calcularMetricas, UMBRAL_STOCK_BAJO };

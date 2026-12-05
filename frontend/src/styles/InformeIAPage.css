@@ -1,0 +1,231 @@
+/* ===== PANTALLA ===== */
+
+.informe-controles {
+    background-color: var(--blanco);
+    border: 3px solid var(--verde);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: left;
+}
+
+.informe-controles h3 {
+    color: var(--azul);
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+.informe-grupo {
+    margin-bottom: 18px;
+}
+
+.informe-opciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+}
+
+.informe-opcion {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    background: white;
+    border: 2px solid var(--gris);
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--azul);
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.informe-opcion input {
+    margin-top: 3px;
+    accent-color: var(--verde);
+}
+
+.informe-opcion small {
+    display: block;
+    font-weight: normal;
+    color: var(--gris);
+    font-size: 0.75rem;
+}
+
+.informe-fechas {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.informe-fechas label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--azul);
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.informe-fechas input {
+    padding: 8px;
+    border: 2px solid var(--azul);
+    border-radius: 8px;
+    font-family: var(--letraTextos);
+    color: var(--azul);
+}
+
+.informe-ayuda {
+    font-size: 0.75rem;
+    color: var(--gris);
+    margin-top: 6px;
+}
+
+.informe-acciones {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.informe-acciones button {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* ----- El documento del informe (se ve igual en pantalla y en el PDF) ----- */
+
+.informe-documento {
+    background: white;
+    border: 3px solid var(--verde);
+    border-radius: 12px;
+    margin-top: 20px;
+    overflow: hidden;
+    text-align: left;
+    font-family: var(--letraTextos);
+    color: #1d2b4f;
+}
+
+.informe-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 22px;
+    background: var(--azul);
+    color: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.informe-encabezado img {
+    height: 56px;
+    background: white;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.informe-encabezado h2 {
+    font-family: var(--letraTitulos);
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+
+.informe-encabezado p {
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.informe-franja {
+    height: 6px;
+    background: linear-gradient(to right, var(--verde) 60%, var(--naranja) 60%);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.informe-cuerpo {
+    padding: 18px 22px;
+}
+
+.informe-seccion {
+    margin-bottom: 18px;
+    break-inside: avoid;
+}
+
+.informe-seccion h3 {
+    font-family: var(--letraTitulos);
+    color: var(--azul);
+    font-size: 1.05rem;
+    padding-bottom: 4px;
+    border-bottom: 3px solid var(--verde);
+    margin-bottom: 6px;
+}
+
+.informe-subtitulo {
+    font-size: 0.75rem;
+    color: var(--gris);
+    margin-bottom: 6px;
+}
+
+.informe-seccion p {
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+.informe-seccion ul,
+.informe-seccion ol {
+    margin: 6px 0 0 22px;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+.informe-pie {
+    padding: 10px 22px 16px;
+    font-size: 0.75rem;
+    color: var(--gris);
+    border-top: 1px solid #ddd;
+}
+
+/* ===== IMPRESIÓN / GUARDAR COMO PDF ===== */
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    /* Ocultamos todo menos el documento del informe */
+    body * {
+        visibility: hidden;
+    }
+
+    body::before {
+        display: none;
+    }
+
+    .informe-controles,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    .informe-documento,
+    .informe-documento * {
+        visibility: visible;
+    }
+
+    .informe-documento {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+    }
+
+    .informe-cuerpo,
+    .informe-encabezado {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .informe-encabezado {
+        padding-left: 12px;
+    }
+}
