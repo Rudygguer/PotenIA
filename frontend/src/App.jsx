@@ -14,6 +14,7 @@ import ReportarDanoPage from './pages/ReportarDanoPage';
 import MisReportesPage from './pages/MisReportesPage';
 import UbicacionesAlmacenistaPage from './pages/UbicacionesAlmacenistaPage';
 import SalidasPage from './pages/SalidasPage';
+import InformeIAPage from './pages/InformeIAPage';
 
 function App() {
   return (
@@ -29,7 +30,8 @@ function App() {
     <Route path="/proveedores" element={<GestionProveedoresPage />} />
     <Route path="/ubicaciones" element={<GestionUbicacionesPage />} />
     <Route path="/dashboard" element={<DashboardPage />} />
-    <Route path="/qr" element={<GenerarQRPage />} /> 
+    <Route path="/ia" element={<InformeIAPage />} />
+    <Route path="/qr" element={<GenerarQRPage />} />
     <Route path="/reportes" element={<MisReportesPage />} /> 
   </Route>
 
