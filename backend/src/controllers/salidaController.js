@@ -66,4 +66,30 @@ const registrarSalida = async (req, res) => {
     }
 };
 
-module.exports = { registrarSalida };
+// Listar salidas: el almacenista ve solo las que él registró; el admin ve todas
+const obtenerSalidas = async (req, res) => {
+    try {
+        const { id, rol } = req.usuario; // viene del token (middleware verificarToken)
+
+        // Si no es admin, filtramos por su propio id de usuario
+        const filtro = rol === 'admin' ? '' : 'WHERE s.id_usuario = $1';
+        const parametros = rol === 'admin' ? [] : [id];
+
+        const sql = `SELECT s.id_salida, s.cantidad, s.fecha_salida,
+                            p.nombre AS producto, u.nombre AS usuario
+                     FROM salidas s
+                     JOIN productos p ON s.id_producto = p.id_producto
+                     JOIN usuarios u ON s.id_usuario = u.id_usuario
+                     ${filtro}
+                     ORDER BY s.fecha_salida DESC
+                     LIMIT 100`;
+
+        const resultado = await pool.query(sql, parametros);
+        res.json(resultado.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensaje: 'Error al obtener las salidas' });
+    }
+};
+
+module.exports = { registrarSalida, obtenerSalidas };

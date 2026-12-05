@@ -7,6 +7,7 @@ import BarraNavegacion from '../components/BarraNavegacion';
 // Reutilizamos íconos que ya tienes (luego puedes cambiarlos por otros)
 import IconoQR from '../../public/icons/Generar QR.svg?react';
 import IconoReportes from '../../public/icons/Reporte de daños.svg?react';
+import IconoSalidas from '../../public/icons/Gestion de productos.svg?react';
 
 function MenuAlmacenistaPage() {
     // Leemos al usuario que el login guardó en sessionStorage (viene como texto y lo pasamos a objeto)
@@ -46,6 +47,10 @@ function MenuAlmacenistaPage() {
                 <Link to="/ubicacion" className="icono-grande">
                     <IconoReportes className="icono-svg" />
                     <span>Ubicación</span>
+                </Link>
+                <Link to="/salidas" className="icono-grande">
+                    <IconoSalidas className="icono-svg" />
+                    <span>Salidas</span>
                 </Link>
             </div>
 

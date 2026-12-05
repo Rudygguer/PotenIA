@@ -13,6 +13,7 @@ import EscannerPage from './pages/EscannerPage';
 import ReportarDanoPage from './pages/ReportarDanoPage';
 import MisReportesPage from './pages/MisReportesPage';
 import UbicacionesAlmacenistaPage from './pages/UbicacionesAlmacenistaPage';
+import SalidasPage from './pages/SalidasPage';
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
     <Route path="/reportar" element={<ReportarDanoPage />} />
     <Route path="/mis-reportes" element={<MisReportesPage />} />
     <Route path="/ubicacion" element={<UbicacionesAlmacenistaPage />} />
+    <Route path="/salidas" element={<SalidasPage />} />
   </Route>
 </Routes>
   );
