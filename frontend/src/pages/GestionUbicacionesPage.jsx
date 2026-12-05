@@ -1,57 +1,54 @@
-// ---------- IMPORTACIONES ----------
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import '../styles/GestionUsuariosPage.css'; // reutilizamos estilos de lista, formulario y modales
-
+import '../styles/GestionUsuariosPage.css';
 import BotonSalir from '../components/BotonSalir';
 import BarraNavegacion from '../components/BarraNavegacion';
 import BotonesCrud from '../components/BotonesCrud';
 import Modal from '../components/Modal';
 import HeaderModulo from '../components/HeaderModulo';
-// Ícono propio de ubicaciones (el archivo del paso 1)
-import IconoUbicaciones from '../../public/icons/Gestion de ubicaciones.svg?react';
+import IconoUbicacion from '../../public/icons/Gestion de productos.svg?react'; // Usamos el de productos como fallback
 
 const URL_API = '/api';
 
-// Formulario vacío. Está FUERA del componente porque no cambia y se usa en dos sitios.
 const formularioVacio = {
-    codigo: '',
+    edificio: 'Bodega Principal',
+    pasillo: 'A',
+    nivel: '1',
+    estante: '01',
     descripcion: '',
-    tipo_zona: ''
+    tipo_zona: 'General'
 };
 
 function GestionUbicacionesPage() {
-
-    // ---------- ESTADOS ----------
-    const [ubicaciones, setUbicaciones] = useState([]);            // lista que llega del backend
-    const [busqueda, setBusqueda] = useState('');                  // texto del buscador
-    const [ubicacionSeleccionada, setUbicacionSeleccionada] = useState(null); // null = nadie seleccionado
-    const [editando, setEditando] = useState(false);               // false = crear, true = editar
-    const [formData, setFormData] = useState(formularioVacio);     // lo que se escribe en el formulario
+    const [ubicaciones, setUbicaciones] = useState([]);
+    const [ubicacionSeleccionada, setUbicacionSeleccionada] = useState(null);
+    const [editando, setEditando] = useState(false);
+    const [formData, setFormData] = useState(formularioVacio);
     const [modalFormulario, setModalFormulario] = useState(false);
     const [modalConfirmarEliminar, setModalConfirmarEliminar] = useState(false);
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
 
-    // ---------- EFECTO ----------
-    // Al abrir la página (una sola vez, por el []) pedimos la lista
+    // Listas fijas para estandarizar
+    const EDIFICIOS = ['Bodega Principal', 'Bodega Norte', 'Bodega Sur'];
+    const PASILLOS = ['A', 'B', 'C', 'D', 'E'];
+    const NIVELES = ['1', '2', '3', '4'];
+    const ESTANTES = ['01', '02', '03', '04', '05', '06'];
+    const TIPOS_ZONA = ['General', 'Refrigerada', 'Congelada', 'Temperatura ambiente', 'Zona peligrosa', 'Cuarentena'];
+
     useEffect(() => {
         cargarUbicaciones();
     }, []);
 
-    // ---------- FUNCIONES: CARGAR DATOS ----------
     const cargarUbicaciones = async () => {
         try {
-            const respuesta = await axios.get(`${URL_API}/ubicaciones/resumen`);
+            const respuesta = await axios.get(`${URL_API}/ubicaciones`);
             setUbicaciones(respuesta.data);
         } catch (err) {
-            console.error('Error al cargar ubicaciones', err);
-            setError(err.response?.data?.mensaje || 'No se pudo conectar con el servidor. ¿Está encendido el backend?');
+            setError('No se pudieron cargar las ubicaciones');
         }
     };
 
-    // ---------- FUNCIONES: ABRIR FORMULARIOS ----------
-    // Botón "Nuevo": formulario vacío en modo crear
     const abrirCrear = () => {
         setEditando(false);
         setUbicacionSeleccionada(null);
@@ -59,25 +56,26 @@ function GestionUbicacionesPage() {
         setModalFormulario(true);
     };
 
-    // Botón "Editar": formulario lleno con la ubicación seleccionada
     const abrirEditar = () => {
-        if (!ubicacionSeleccionada) {
-            setError('Por favor, selecciona una ubicación de la lista primero.');
-            return; // salimos sin abrir nada
-        }
+        if (!ubicacionSeleccionada) return setError('Por favor, selecciona una ubicación primero.');
         setEditando(true);
         setFormData({
-            codigo: ubicacionSeleccionada.codigo,
+            edificio: ubicacionSeleccionada.edificio,
+            pasillo: ubicacionSeleccionada.pasillo,
+            nivel: ubicacionSeleccionada.nivel.toString(),
+            estante: ubicacionSeleccionada.estante,
             descripcion: ubicacionSeleccionada.descripcion,
-            tipo_zona: ubicacionSeleccionada.tipo_zona || '' // null → ''
+            tipo_zona: ubicacionSeleccionada.tipo_zona
         });
         setModalFormulario(true);
     };
 
-    // ---------- FUNCIONES: GUARDAR (crear o editar) ----------
-    // Las validaciones las hace el backend; aquí solo mostramos el mensaje que responda.
     const guardarUbicacion = async (e) => {
-        e.preventDefault(); // evita que el navegador recargue la página
+        e.preventDefault();
+        if (!formData.descripcion.trim()) {
+            return setError('La descripción es obligatoria');
+        }
+
         try {
             if (editando) {
                 await axios.put(`${URL_API}/ubicaciones/${ubicacionSeleccionada.id_ubicacion}`, formData);
@@ -87,20 +85,16 @@ function GestionUbicacionesPage() {
                 setExito('Ubicación creada correctamente');
             }
             setModalFormulario(false);
-            cargarUbicaciones();            // recargamos la lista para ver el cambio
+            cargarUbicaciones();
             setUbicacionSeleccionada(null);
         } catch (err) {
-            setError(err.response?.data?.mensaje || 'Error de conexión');
+            setError(err.response?.data?.mensaje || 'Error al guardar la ubicación');
         }
     };
 
-    // ---------- FUNCIONES: DESACTIVAR Y REACTIVAR ----------
     const solicitarEliminar = () => {
-        if (!ubicacionSeleccionada) {
-            setError('Por favor, selecciona una ubicación de la lista primero.');
-            return;
-        }
-        setModalConfirmarEliminar(true); // primero pedimos confirmación
+        if (!ubicacionSeleccionada) return setError('Por favor, selecciona una ubicación primero.');
+        setModalConfirmarEliminar(true);
     };
 
     const ejecutarEliminar = async () => {
@@ -111,8 +105,7 @@ function GestionUbicacionesPage() {
             cargarUbicaciones();
             setUbicacionSeleccionada(null);
         } catch (err) {
-            // Aquí llega el mensaje de la regla B (si la ubicación tiene stock)
-            setError(err.response?.data?.mensaje || 'Error al desactivar la ubicación');
+            setError(err.response?.data?.mensaje || 'Error al desactivar');
             setModalConfirmarEliminar(false);
         }
     };
@@ -120,67 +113,53 @@ function GestionUbicacionesPage() {
     const reactivarUbicacion = async () => {
         try {
             await axios.put(`${URL_API}/ubicaciones/reactivar/${ubicacionSeleccionada.id_ubicacion}`);
-            setExito('Ubicación reactivada correctamente');
+            setExito('Ubicación reactivada');
             cargarUbicaciones();
             setUbicacionSeleccionada(null);
         } catch (err) {
-            setError(err.response?.data?.mensaje || 'Error al reactivar la ubicación');
+            setError(err.response?.data?.mensaje || 'Error al reactivar');
         }
     };
 
-    // ---------- DATOS DERIVADOS ----------
-    // Lista nueva con solo las ubicaciones cuyo código o descripción contiene lo buscado
-    const ubicacionesFiltradas = ubicaciones.filter(ubicacion =>
-        ubicacion.codigo.toLowerCase().includes(busqueda.toLowerCase()) ||
-        ubicacion.descripcion.toLowerCase().includes(busqueda.toLowerCase())
-    );
-
-    // ---------- RENDERIZADO ----------
     return (
         <div className="contenedor-principal-admin">
             <BotonSalir />
-
-            <HeaderModulo icono={<IconoUbicaciones />} titulo="Gestión de Ubicaciones" />
+            <HeaderModulo icono={<IconoUbicacion />} titulo="Gestión de Ubicaciones" />
 
             <div className="contenedor-lista-verde">
-
-                {/* BUSCADOR */}
-                <div className="barra-acciones-filtros">
-                    <input
-                        type="text"
-                        placeholder="Buscar por código o descripción..."
-                        value={busqueda}
-                        onChange={(e) => setBusqueda(e.target.value)}
-                        className="input-busqueda"
-                    />
-                </div>
-
-                {/* LISTA: un elemento por cada ubicación filtrada */}
                 <div className="lista-usuarios">
-                    {ubicacionesFiltradas.map((ubicacion) => (
+                    {ubicaciones.map((ubi) => (
                         <div
-                            key={ubicacion.id_ubicacion}
-                            className={`item-usuario ${!ubicacion.activo ? 'inactivo' : ''} ${ubicacionSeleccionada?.id_ubicacion === ubicacion.id_ubicacion ? 'seleccionado' : ''}`}
-                            onClick={() => setUbicacionSeleccionada(ubicacion)}
+                            key={ubi.id_ubicacion}
+                            className={`item-usuario ${!ubi.activo ? 'inactivo' : ''} ${ubicacionSeleccionada?.id_ubicacion === ubi.id_ubicacion ? 'seleccionado' : ''}`}
+                            onClick={() => setUbicacionSeleccionada(ubi)}
                         >
                             <div className="info-usuario-lista">
                                 <div>
-                                    <span className="nombre-lista">{ubicacion.codigo}</span>
-                                    <span style={{ fontSize: '0.8rem' }}>
-                                        {ubicacion.descripcion} | Productos: {ubicacion.total_productos} | Stock total: {ubicacion.stock_total}
+                                    <span className="nombre-lista">{ubi.codigo}</span>
+                                    <span style={{ fontSize: '0.8rem', display: 'block', marginTop: '2px' }}>
+                                        {ubi.descripcion}
+                                    </span>
+                                    {/* [NUEVO] Píldora del tipo de zona */}
+                                    <span style={{ 
+                                        backgroundColor: 'white', 
+                                        color: 'var(--azul)', 
+                                        padding: '2px 8px', 
+                                        borderRadius: '10px', 
+                                        fontSize: '0.7rem', 
+                                        fontWeight: 'bold',
+                                        display: 'inline-block',
+                                        marginTop: '5px'
+                                    }}>
+                                        {ubi.tipo_zona}
                                     </span>
                                 </div>
                             </div>
                         </div>
                     ))}
-
-                    {/* Mensaje si el filtro no deja ninguna ubicación */}
-                    {ubicacionesFiltradas.length === 0 && (
-                        <p className="mensaje-vacio">No se encontraron ubicaciones</p>
-                    )}
+                    {ubicaciones.length === 0 && <p className="mensaje-vacio">No hay ubicaciones registradas</p>}
                 </div>
 
-                {/* BOTONES: Nuevo, Editar, Eliminar/Reactivar */}
                 <BotonesCrud
                     onNuevo={abrirCrear}
                     onEditar={abrirEditar}
@@ -190,86 +169,67 @@ function GestionUbicacionesPage() {
                 />
             </div>
 
-            {/* MODAL: FORMULARIO CREAR / EDITAR */}
+            {/* MODAL FORMULARIO */}
             {modalFormulario && (
                 <Modal tipo="exito" onClose={() => setModalFormulario(false)}>
                     <h3>{editando ? 'Editar Ubicación' : 'Registrar Ubicación'}</h3>
-                    <form onSubmit={guardarUbicacion} className="formulario-usuario" noValidate>
-
-                        <label>Código (ej. A-1-1: pasillo A, nivel 1, estante 1)</label>
-                        <input
-                            type="text"
-                            maxLength={50}
-                            value={formData.codigo}
-                            onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
-                        />
-
-                        <label>Descripción</label>
-                        <input
-                            type="text"
-                            maxLength={300}
-                            value={formData.descripcion}
-                            onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-                        />
-
-                        <label>Tipo de Zona</label>
-                        <select 
-                            value={formData.tipo_zona || ''} 
-                            onChange={(e) => setFormData({...formData, tipo_zona: e.target.value})}>
-                            <option value="General">General (Estantería normal)</option>
-                            <option value="Refrigerada">Refrigerada</option>
-                            <option value="Temperatura ambiente">Temperatura ambiente</option>
-                            <option value="Zona peligrosa">Zona peligrosa</option>
+                    <form onSubmit={guardarUbicacion} className="formulario-usuario">
+                        
+                        <label>Edificio</label>
+                        <select value={formData.edificio} onChange={(e) => setFormData({...formData, edificio: e.target.value})}>
+                            {EDIFICIOS.map(ed => <option key={ed} value={ed}>{ed}</option>)}
                         </select>
 
+                        <label>Pasillo</label>
+                        <select value={formData.pasillo} onChange={(e) => setFormData({...formData, pasillo: e.target.value})}>
+                            {PASILLOS.map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
+
+                        <label>Nivel</label>
+                        <select value={formData.nivel} onChange={(e) => setFormData({...formData, nivel: e.target.value})}>
+                            {NIVELES.map(n => <option key={n} value={n}>{n}</option>)}
+                        </select>
+
+                        <label>Estante</label>
+                        <select value={formData.estante} onChange={(e) => setFormData({...formData, estante: e.target.value})}>
+                            {ESTANTES.map(e => <option key={e} value={e}>{e}</option>)}
+                        </select>
+
+                        <label>Tipo de Zona</label>
+                        <select value={formData.tipo_zona} onChange={(e) => setFormData({...formData, tipo_zona: e.target.value})}>
+                            {TIPOS_ZONA.map(tz => <option key={tz} value={tz}>{tz}</option>)}
+                        </select>
+
+                        <label>Descripción (Ej: Estante de aseo)</label>
+                        <input 
+                            type="text" 
+                            value={formData.descripcion} 
+                            onChange={(e) => setFormData({...formData, descripcion: e.target.value})} 
+                            required 
+                        />
+
                         <div className="botones-formulario">
-                            <button type="button" className="btn-cancelar" onClick={() => setModalFormulario(false)}>
-                                Cancelar
-                            </button>
-                            <button type="submit" className="btn-guardar">
-                                {editando ? 'Guardar Cambios' : 'Crear Ubicación'}
-                            </button>
+                            <button type="button" className="btn-cancelar" onClick={() => setModalFormulario(false)}>Cancelar</button>
+                            <button type="submit" className="btn-guardar">{editando ? 'Guardar Cambios' : 'Crear Ubicación'}</button>
                         </div>
                     </form>
                 </Modal>
             )}
 
-            {/* MODAL: CONFIRMAR DESACTIVAR */}
+            {/* MODALES DE CONFIRMACIÓN Y MENSAJES (Igual que en productos) */}
             {modalConfirmarEliminar && (
                 <Modal tipo="error" onClose={() => setModalConfirmarEliminar(false)}>
                     <h3>Confirmar Acción</h3>
-                    <p>¿Seguro que deseas desactivar la ubicación <strong>{ubicacionSeleccionada?.codigo}</strong>?</p>
-                    <p style={{ fontSize: '0.85rem' }}>
-                        La ubicación no se borra de la base de datos, solo se desactiva.
-                    </p>
+                    <p>¿Seguro que deseas desactivar <strong>{ubicacionSeleccionada?.codigo}</strong>?</p>
                     <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '20px' }}>
-                        <button className="btn-cancelar" onClick={() => setModalConfirmarEliminar(false)}>
-                            Cancelar
-                        </button>
-                        <button className="btn-eliminar" onClick={ejecutarEliminar}>
-                            Sí, desactivar
-                        </button>
+                        <button className="btn-cancelar" onClick={() => setModalConfirmarEliminar(false)}>Cancelar</button>
+                        <button className="btn-eliminar" onClick={ejecutarEliminar}>Sí, desactivar</button>
                     </div>
                 </Modal>
             )}
 
-            {/* MODAL: ERROR */}
-            {error && (
-                <Modal tipo="error" onClose={() => setError('')}>
-                    <h3>Error</h3>
-                    <p>{error}</p>
-                    <button className="btn-modal" onClick={() => setError('')}>Aceptar</button>
-                </Modal>
-            )}
-
-            {/* MODAL: ÉXITO */}
-            {exito && (
-                <Modal tipo="exito" onClose={() => setExito('')}>
-                    <h3>¡Éxito!</h3>
-                    <p>{exito}</p>
-                    <button className="btn-modal" onClick={() => setExito('')}>Aceptar</button>
-                </Modal>
-            )}
+            {error && <Modal tipo="error" onClose={() => setError('')}><h3>Error</h3><p>{error}</p><button className="btn-modal" onClick={() => setError('')}>Aceptar</button></Modal>}
+            {exito && <Modal tipo="exito" onClose={() => setExito('')}><h3>¡Éxito!</h3><p>{exito}</p><button className="btn-modal" onClick={() => setExito('')}>Aceptar</button></Modal>}
 
             <BarraNavegacion />
         </div>

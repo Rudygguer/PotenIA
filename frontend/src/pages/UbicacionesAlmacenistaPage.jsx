@@ -7,7 +7,7 @@ import HeaderModulo from '../components/HeaderModulo';
 
 function UbicacionesAlmacenistaPage() {
     const [ubicaciones, setUbicaciones] = useState([]);
-    const [filtroZona, setFiltroZona] = useState('todas'); // [NUEVO] Estado del filtro
+    const [filtroZona, setFiltroZona] = useState('todas'); 
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -21,7 +21,6 @@ function UbicacionesAlmacenistaPage() {
             <BotonSalir />
             <HeaderModulo icono={<span style={{fontSize: '24px', color: 'white'}}>📍</span>} titulo="Ubicaciones de Bodega" />
             
-            {/* [NUEVO] Selector de filtro */}
             <div style={{ textAlign: 'center', marginBottom: '15px' }}>
                 <select 
                     className="select-filtro" 
@@ -31,8 +30,10 @@ function UbicacionesAlmacenistaPage() {
                     <option value="todas">Todas las zonas</option>
                     <option value="General">General</option>
                     <option value="Refrigerada">Refrigerada</option>
+                    <option value="Congelada">Congelada</option>
                     <option value="Temperatura ambiente">Temperatura ambiente</option>
                     <option value="Zona peligrosa">Zona peligrosa</option>
+                    <option value="Cuarentena">Cuarentena</option>
                 </select>
             </div>
 
@@ -40,7 +41,6 @@ function UbicacionesAlmacenistaPage() {
                 {error && <p style={{ color: 'var(--naranja)', textAlign: 'center', fontWeight: 'bold' }}>{error}</p>}
                 
                 <div className="lista-usuarios">
-                    {/* [CAMBIO] Filtramos la lista antes de mapearla */}
                     {ubicaciones.filter(u => filtroZona === 'todas' || u.tipo_zona === filtroZona).length === 0 ? (
                         <p style={{ textAlign: 'center', marginTop: '20px' }}>No hay ubicaciones en esta zona.</p>
                     ) : (
@@ -48,7 +48,8 @@ function UbicacionesAlmacenistaPage() {
                             <div key={ubi.id_ubicacion} style={{ backgroundColor: 'white', border: '2px solid var(--azulClaro)', borderRadius: '10px', padding: '15px', marginBottom: '10px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <strong style={{ color: 'var(--azul)', fontSize: '1.1rem' }}>{ubi.codigo}</strong>
-                                    <span style={{ backgroundColor: 'var(--verde)', color: 'white', padding: '3px 8px', borderRadius: '5px', fontSize: '0.8rem' }}>
+                                    {/* [NUEVO] Píldora del tipo de zona */}
+                                    <span style={{ backgroundColor: 'white', color: 'var(--verde)', border: '1px solid var(--verde)', padding: '3px 8px', borderRadius: '10px', fontSize: '0.8rem', fontWeight: 'bold' }}>
                                         {ubi.tipo_zona || 'General'}
                                     </span>
                                 </div>
