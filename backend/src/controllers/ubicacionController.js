@@ -2,14 +2,32 @@ const pool = require('../config/database');
 
 // Función auxiliar para generar el código automáticamente (Ej: BP-A-1-01)
 const generarCodigo = (edificio, pasillo, nivel, estante) => {
+    // String(...) por si llega un número en vez de texto (así .trim() nunca falla)
     // Primera letra de cada palabra del edificio, en mayúscula (Ej: "Bodega Norte" -> "BN")
-    const prefijoEdificio = edificio.trim().split(/\s+/).map(palabra => palabra[0]).join('').toUpperCase();
-    const p = pasillo.trim().toUpperCase();
-    const e = estante.trim().padStart(2, '0'); // Asegura que el estante tenga 2 dígitos (ej. 1 -> 01)
-    return `${prefijoEdificio}-${p}-${nivel}-${e}`;
+    const prefijoEdificio = String(edificio).trim().split(/\s+/).map(palabra => palabra[0]).join('').toUpperCase();
+    const p = String(pasillo).trim().toUpperCase();
+    const e = String(estante).trim().padStart(2, '0'); // Asegura que el estante tenga 2 dígitos (ej. 1 -> 01)
+    return `${prefijoEdificio}-${p}-${String(nivel).trim()}-${e}`;
 };
 
 const TIPOS_ZONA_VALIDOS = ['General', 'Refrigerada', 'Congelada', 'Temperatura ambiente', 'Zona peligrosa', 'Cuarentena'];
+
+// ---------- FUNCIÓN AUXILIAR: VALIDAR ----------
+// La usan crear y actualizar, así las dos aplican las mismas reglas.
+// Devuelve un texto con el error, o null si todo está bien.
+const validarUbicacion = (datos) => {
+    const { edificio, pasillo, nivel, estante, descripcion, tipo_zona } = datos;
+
+    // Un campo vacío o solo con espacios cuenta como vacío
+    const vacio = (valor) => valor === undefined || valor === null || String(valor).trim() === '';
+    if (vacio(edificio) || vacio(pasillo) || vacio(nivel) || vacio(estante) || vacio(descripcion) || vacio(tipo_zona)) {
+        return 'Todos los campos son obligatorios';
+    }
+    if (!TIPOS_ZONA_VALIDOS.includes(tipo_zona)) {
+        return 'Tipo de zona no válido';
+    }
+    return null; // null = no hay errores
+};
 
 // ---------- 1. LISTAR ----------
 const obtenerUbicaciones = async (req, res) => {
@@ -48,12 +66,10 @@ const crearUbicacion = async (req, res) => {
     try {
         const { edificio, pasillo, nivel, estante, descripcion, tipo_zona } = req.body;
 
-        // Validaciones básicas
-        if (!edificio || !pasillo || !nivel || !estante || !descripcion || !tipo_zona) {
-            return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
-        }
-        if (!TIPOS_ZONA_VALIDOS.includes(tipo_zona)) {
-            return res.status(400).json({ mensaje: 'Tipo de zona no válido' });
+        // Validaciones básicas (las mismas que al editar)
+        const errorValidacion = validarUbicacion(req.body);
+        if (errorValidacion) {
+            return res.status(400).json({ mensaje: errorValidacion });
         }
 
         // Generamos el código único
@@ -82,13 +98,25 @@ const actualizarUbicacion = async (req, res) => {
         const { id } = req.params;
         const { edificio, pasillo, nivel, estante, descripcion, tipo_zona } = req.body;
 
-        if (!TIPOS_ZONA_VALIDOS.includes(tipo_zona)) {
-            return res.status(400).json({ mensaje: 'Tipo de zona no válido' });
+        const errorValidacion = validarUbicacion(req.body);
+        if (errorValidacion) {
+            return res.status(400).json({ mensaje: errorValidacion });
         }
 
         const codigo = generarCodigo(edificio, pasillo, nivel, estante);
 
-        const sql = `UPDATE ubicacion 
+        // El código tiene que ser único. "id_ubicacion <> $2" excluye a la propia ubicación,
+        // para poder guardar sin cambiar el edificio, pasillo, nivel ni estante.
+        // Revisa también las desactivadas: el código es único en toda la tabla.
+        const repetido = await pool.query(
+            'SELECT 1 FROM ubicacion WHERE codigo = $1 AND id_ubicacion <> $2',
+            [codigo, id]
+        );
+        if (repetido.rows.length > 0) {
+            return res.status(400).json({ mensaje: 'Ya existe una ubicación con ese edificio, pasillo, nivel y estante' });
+        }
+
+        const sql = `UPDATE ubicacion
                     SET codigo = $1, edificio = $2, pasillo = $3, nivel = $4, estante = $5, descripcion = $6, tipo_zona = $7 
                     WHERE id_ubicacion = $8`;
         

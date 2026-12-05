@@ -42,7 +42,9 @@ function GestionUbicacionesPage() {
 
     const cargarUbicaciones = async () => {
         try {
-            const respuesta = await axios.get(`${URL_API}/ubicaciones`);
+            // /resumen trae TODAS las ubicaciones (también las desactivadas, para poder reactivarlas)
+            // con el total de productos y el stock de cada una
+            const respuesta = await axios.get(`${URL_API}/ubicaciones/resumen`);
             setUbicaciones(respuesta.data);
         } catch (err) {
             setError('No se pudieron cargar las ubicaciones');
@@ -139,6 +141,10 @@ function GestionUbicacionesPage() {
                                     <span className="nombre-lista">{ubi.codigo}</span>
                                     <span style={{ fontSize: '0.8rem', display: 'block', marginTop: '2px' }}>
                                         {ubi.descripcion}
+                                    </span>
+                                    <span style={{ fontSize: '0.75rem', display: 'block', marginTop: '2px' }}>
+                                        {ubi.total_productos} {ubi.total_productos === 1 ? 'producto' : 'productos'} · stock {ubi.stock_total}
+                                        {!ubi.activo && ' · Desactivada'}
                                     </span>
                                     {/* [NUEVO] Píldora del tipo de zona */}
                                     <span style={{ 

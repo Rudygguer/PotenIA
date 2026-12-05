@@ -42,6 +42,12 @@
     --letraTextos: 'Open Sans', sans-serif;
 }
 
+/* Evita que el celular agrande los textos por su cuenta al girar la pantalla */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 /* Reseteo básico para que no haya márgenes extraños */
 * {
     margin: 0;
