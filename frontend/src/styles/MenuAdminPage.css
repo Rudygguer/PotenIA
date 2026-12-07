@@ -156,3 +156,30 @@ body::before {
         padding: 16px;
     }
 }
+
+/* --- MENÚ DE ADMIN: 8 módulos en 2 filas de 4 ---
+   Se usa #M_admin para no afectar el menú del almacenista, que comparte la clase .MenuAdmin */
+#M_admin {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 760px;
+    gap: 1.5rem;
+}
+@media (max-width: 991px) and (min-width: 600px) {
+    #M_admin {
+        gap: 1rem;
+    }
+    #M_admin .icono-svg {
+        width: 70px;
+        height: 70px;
+        padding: 16px;
+    }
+    #M_admin .icono-grande span {
+        font-size: 0.95rem;
+    }
+}
+/* En pantallas angostas (celular vertical) quedan 4 filas de 2, para que los textos no se corten */
+@media (max-width: 599px) {
+    #M_admin {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
