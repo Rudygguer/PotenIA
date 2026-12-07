@@ -1,11 +1,78 @@
 const pool = require('../config/database');
 const { UMBRAL_STOCK_BAJO } = require('./dashboardController');
 
-// Modelo de Gemini. Se puede cambiar con la variable GEMINI_MODEL sin tocar el código
+// Modelo principal de Gemini. Se puede cambiar con la variable GEMINI_MODEL sin tocar el código
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+// Modelos de respaldo: si el principal está saturado o no responde, se prueban en este orden
+const MODELOS_RESPALDO = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const MODELOS = [MODELO, ...MODELOS_RESPALDO.filter(m => m !== MODELO)];
 
-// Si Gemini no responde en este tiempo (milisegundos), cancelamos la petición
-const TIEMPO_MAXIMO = 90000;
+// Errores de Gemini por los que vale la pena probar con otro modelo (límite, error interno, saturado, no disponible, modelo inexistente)
+const ESTADOS_PARA_PROBAR_OTRO = [404, 429, 500, 503, 504];
+const PAUSA_ENTRE_MODELOS = 2000;   // milisegundos de espera antes de probar el siguiente modelo
+
+// Tiempos (milisegundos). El frontend espera 90 s, así que el total aquí debe ser menor
+const TIEMPO_POR_MODELO = 40000;
+const TIEMPO_MAXIMO = 85000;
+
+const esperar = (ms) => new Promise(resolver => setTimeout(resolver, ms));
+
+// Pide el informe a Gemini. Si un modelo falla por saturación u otro error temporal, prueba con el siguiente.
+// Devuelve { respuesta } si alguno respondió bien, o { estado } con el último error si todos fallaron.
+const pedirAGemini = async (prompt, clave) => {
+    const limite = Date.now() + TIEMPO_MAXIMO;
+    let estado = null;
+
+    for (let i = 0; i < MODELOS.length; i++) {
+        const modelo = MODELOS[i];
+        const restante = limite - Date.now();
+        if (restante <= 0) break;
+
+        const controlador = new AbortController();
+        const temporizador = setTimeout(() => controlador.abort(), Math.min(TIEMPO_POR_MODELO, restante));
+
+        try {
+            const respuesta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': clave
+                },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    // responseMimeType hace que Gemini devuelva JSON válido. La forma exacta del JSON se la explicamos en el prompt
+                    // y la comprobamos nosotros en validarRespuesta()
+                    generationConfig: {
+                        temperature: 0.3,
+                        responseMimeType: 'application/json'
+                    }
+                }),
+                signal: controlador.signal
+            });
+
+            if (respuesta.ok) {
+                return { respuesta };
+            }
+
+            const detalle = await respuesta.text();
+            console.error(`Error de Gemini (${modelo}):`, respuesta.status, detalle);
+            estado = respuesta.status;
+            // Si el error no es temporal (por ejemplo clave inválida o petición mal hecha), otro modelo no ayuda
+            if (!ESTADOS_PARA_PROBAR_OTRO.includes(respuesta.status)) break;
+        } catch (error) {
+            if (error.name !== 'AbortError') throw error;
+            console.error(`Gemini (${modelo}) tardó demasiado en responder`);
+            estado = 'tiempo';
+        } finally {
+            clearTimeout(temporizador);
+        }
+
+        // Si quedan modelos por probar, esperamos un momento antes de seguir
+        if (i < MODELOS.length - 1) await esperar(PAUSA_ENTRE_MODELOS);
+    }
+
+    return { estado };
+};
 
 // ---------- CONSTANTES DEL PERIODO ----------
 const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;   // formato AAAA-MM-DD (el que entrega <input type="date">)
@@ -269,40 +336,20 @@ const generarInforme = async (req, res) => {
         const datos = {};
         seccionesDatos.forEach((nombre, i) => { datos[nombre] = resultados[i]; });
 
-        // 3. Llamamos a Gemini pidiendo la respuesta como JSON con un esquema fijo
+        // 3. Llamamos a Gemini (con modelos de respaldo si el principal está saturado)
         const prompt = construirPrompt(pedidas, periodo, datos);
-        const controlador = new AbortController();
-        const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MAXIMO);
+        const { respuesta, estado } = await pedirAGemini(prompt, clave);
 
-        let respuesta;
-        try {
-            respuesta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-goog-api-key': clave
-                },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    // responseMimeType hace que Gemini devuelva JSON válido. La forma exacta del JSON se la explicamos en el prompt
-                    // y la comprobamos nosotros en validarRespuesta()
-                    generationConfig: {
-                        temperature: 0.3,
-                        responseMimeType: 'application/json'
-                    }
-                }),
-                signal: controlador.signal
-            });
-        } finally {
-            clearTimeout(temporizador);
-        }
-
-        // 4. Si Gemini respondió con error, devolvemos un mensaje claro
-        if (!respuesta.ok) {
-            const detalle = await respuesta.text();
-            console.error('Error de Gemini:', respuesta.status, detalle);
-            if (respuesta.status === 429) {
+        // 4. Si ningún modelo respondió bien, devolvemos un mensaje claro
+        if (!respuesta) {
+            if (estado === 429) {
                 return res.status(429).json({ mensaje: 'Se alcanzó el límite gratuito de la IA. Espera un momento e inténtalo de nuevo.' });
+            }
+            if (estado === 'tiempo') {
+                return res.status(504).json({ mensaje: 'La IA tardó demasiado en responder. Inténtalo de nuevo.' });
+            }
+            if ([500, 503, 504].includes(estado)) {
+                return res.status(503).json({ mensaje: 'El servicio de IA está saturado en este momento. Inténtalo de nuevo en unos minutos.' });
             }
             return res.status(502).json({ mensaje: 'La IA no pudo generar el informe' });
         }
